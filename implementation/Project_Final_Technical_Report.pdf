@@ -1,0 +1,548 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R 20 0 R 22 0 R 24 0 R 26 0 R 28 0 R 30 0 R] /Count 13 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 2660 >>
+stream
+BT /F2 22 Tf 50.0 770.0 Td (Final Technical Project Report - Swarm Learning on MNIST) Tj ET
+BT /F1 11 Tf 50.0 732.1 Td (**Project:** Swarm Learning on MNIST - Basic Prototype) Tj ET
+BT /F1 11 Tf 50.0 700.1999999999999 Td (**Document type:** Final Technical Project Report) Tj ET
+BT /F1 11 Tf 50.0 668.2999999999998 Td (**Scope:** End-to-end analysis, architecture, implementation, Docker workflow, execution, data flow, testing, troubleshooting, security, and final summary.) Tj ET
+BT /F1 11 Tf 50.0 636.3999999999997 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 606.4499999999997 Td (1. First: Analyze the Entire Project) Tj ET
+BT /F2 13 Tf 50.0 577.2499999999997 Td (1.1 Analysis Scope) Tj ET
+BT /F1 11 Tf 50.0 552.3999999999996 Td (This report is based strictly on the files that exist in the project workspace at the time of writing.) Tj ET
+BT /F2 13 Tf 50.0 520.4999999999995 Td (1.2 Complete Folder and File Structure) Tj ET
+BT /F3 8 Tf 50.0 495.6499999999995 Td (Swarm-atmos/) Tj ET
+BT /F3 8 Tf 50.0 472.4499999999995 Td (??? Dockerfile) Tj ET
+BT /F3 8 Tf 50.0 449.24999999999943 Td (??? docker-compose.yml) Tj ET
+BT /F3 8 Tf 50.0 426.0499999999994 Td (??? requirements.txt) Tj ET
+BT /F3 8 Tf 50.0 402.84999999999934 Td (??? README.md) Tj ET
+BT /F3 8 Tf 50.0 379.6499999999993 Td (??? aggregation/) Tj ET
+BT /F3 8 Tf 50.0 356.44999999999925 Td (?   ??? __init__.py) Tj ET
+BT /F3 8 Tf 50.0 333.2499999999992 Td (?   ??? swarm.py) Tj ET
+BT /F3 8 Tf 50.0 310.04999999999916 Td (??? communication/) Tj ET
+BT /F3 8 Tf 50.0 286.8499999999991 Td (?   ??? __init__.py) Tj ET
+BT /F3 8 Tf 50.0 263.64999999999907 Td (?   ??? p2p_client.py) Tj ET
+BT /F3 8 Tf 50.0 240.44999999999908 Td (??? config/) Tj ET
+BT /F3 8 Tf 50.0 217.2499999999991 Td (?   ??? __init__.py) Tj ET
+BT /F3 8 Tf 50.0 194.0499999999991 Td (?   ??? swarm_config.py) Tj ET
+BT /F3 8 Tf 50.0 170.8499999999991 Td (??? data/) Tj ET
+BT /F3 8 Tf 50.0 147.64999999999912 Td (?   ??? __init__.py) Tj ET
+BT /F3 8 Tf 50.0 124.44999999999914 Td (?   ??? mnist.py) Tj ET
+BT /F3 8 Tf 50.0 101.24999999999915 Td (??? docs/) Tj ET
+BT /F3 8 Tf 50.0 78.04999999999916 Td (?   ??? swarm_mesh.html) Tj ET
+BT /F3 8 Tf 50.0 54.84999999999916 Td (??? models/) Tj ET
+BT /F3 8 Tf 50.0 31.64999999999916 Td (?   ??? __init__.py) Tj ET
+BT /F3 8 Tf 50.0 8.449999999999159 Td (?   ??? cnn.py) Tj ET
+BT /F3 8 Tf 50.0 -14.75000000000084 Td (??? peer/) Tj ET
+BT /F3 8 Tf 50.0 -37.95000000000084 Td (    ??? __init__.py) Tj ET
+BT /F3 8 Tf 50.0 -61.150000000000844 Td (    ??? main.py) Tj ET
+BT /F3 8 Tf 50.0 -84.35000000000083 Td (    ??? swarm.py) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 3114 >>
+stream
+BT /F2 13 Tf 50.0 770.0 Td (1.3 Purpose of Each Component) Tj ET
+BT /F2 9 Tf 50.0 745.15 Td (File / Directory) Tj ET
+BT /F2 9 Tf 170.0 745.15 Td (Responsibility) Tj ET
+50.0 708.0500000000001 m 530.0 708.0500000000001 l S
+BT /F1 9 Tf 50.0 697.0500000000001 Td (---) Tj ET
+BT /F1 9 Tf 170.0 697.0500000000001 Td (---) Tj ET
+BT /F1 9 Tf 50.0 656.9500000000002 Td (`Dockerfile`) Tj ET
+BT /F1 9 Tf 170.0 656.9500000000002 Td (Builds the container image for every swarm peer.) Tj ET
+BT /F1 9 Tf 50.0 616.8500000000003 Td (`docker-compose.yml`) Tj ET
+BT /F1 9 Tf 170.0 616.8500000000003 Td (Defines six peer services on a shared bridge network.) Tj ET
+BT /F1 9 Tf 50.0 576.7500000000003 Td (`requirements.txt`) Tj ET
+BT /F1 9 Tf 170.0 576.7500000000003 Td (Pins Python dependencies \(PyTorch CPU, torchvision, FastAPI, Uvicorn, Pydantic, Requests\).) Tj ET
+BT /F1 9 Tf 50.0 536.6500000000004 Td (`config/swarm_config.py`) Tj ET
+BT /F1 9 Tf 170.0 536.6500000000004 Td (Central environment-driven configuration.) Tj ET
+BT /F1 9 Tf 50.0 496.55000000000047 Td (`peer/main.py`) Tj ET
+BT /F1 9 Tf 170.0 496.55000000000047 Td (FastAPI application; exposes `/health`, `GET /model`, `POST /model`.) Tj ET
+BT /F1 9 Tf 50.0 456.45000000000044 Td (`peer/swarm.py`) Tj ET
+BT /F1 9 Tf 170.0 456.45000000000044 Td (`Peer` class: CNN instance, state dict get/load, deterministic init.) Tj ET
+BT /F1 9 Tf 50.0 416.3500000000004 Td (`models/cnn.py`) Tj ET
+BT /F1 9 Tf 170.0 416.3500000000004 Td (`BasicCNN`, `train_model`, `evaluate_model`.) Tj ET
+BT /F1 9 Tf 50.0 376.2500000000004 Td (`data/mnist.py`) Tj ET
+BT /F1 9 Tf 170.0 376.2500000000004 Td (MNIST download, train/test split, IID / Non-IID partitioning, DataLoader helper.) Tj ET
+BT /F1 9 Tf 50.0 336.1500000000004 Td (`communication/p2p_client.py`) Tj ET
+BT /F1 9 Tf 170.0 336.1500000000004 Td (HTTP client for peer-to-peer model exchange.) Tj ET
+BT /F1 9 Tf 50.0 296.05000000000035 Td (`aggregation/swarm.py`) Tj ET
+BT /F1 9 Tf 170.0 296.05000000000035 Td (Swarm aggregation, round orchestration, global model evaluation.) Tj ET
+BT /F1 9 Tf 50.0 255.95000000000033 Td (`docs/swarm_mesh.html`) Tj ET
+BT /F1 9 Tf 170.0 255.95000000000033 Td (Interactive HTML visualization of mesh + inference pipeline.) Tj ET
+BT /F2 13 Tf 50.0 215.8500000000003 Td (1.4 Application Entry Point) Tj ET
+BT /F3 8 Tf 50.0 191.0000000000003 Td (CMD ["uvicorn", "peer.main:app", "--host", "0.0.0.0", "--port", "8000"]) Tj ET
+BT /F1 11 Tf 50.0 167.80000000000032 Td (The first application module loaded is `peer.main`; the FastAPI lifespan handler constructs a `Peer` and stores it on `app.state.peer`.) Tj ET
+BT /F2 13 Tf 50.0 135.90000000000035 Td (1.5 External Dependencies and Integrations) Tj ET
+BT /F1 11 Tf 50.0 111.05000000000035 Td (- Public network access used by PyTorch/torchvision to download MNIST.) Tj ET
+BT /F1 11 Tf 50.0 79.15000000000035 Td (- No database, no cache server, no message broker, no central model server, no authentication service.) Tj ET
+BT /F1 11 Tf 50.0 47.25000000000034 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 2502 >>
+stream
+BT /F2 16 Tf 50.0 770.0 Td (2. Project Overview) Tj ET
+BT /F2 13 Tf 50.0 740.8 Td (2.1 Problem Statement) Tj ET
+BT /F1 11 Tf 50.0 715.9499999999999 Td (Centralized collaborative learning requires a permanently available aggregation server and often centralizes training data. This project investigates decentralized collaborative learning where multiple independent peers train locally and exchange only model parameters.) Tj ET
+BT /F2 13 Tf 50.0 684.0499999999998 Td (2.2 Objectives) Tj ET
+BT /F1 11 Tf 50.0 659.1999999999998 Td (- Six independent Dockerized peers.) Tj ET
+BT /F1 11 Tf 50.0 627.2999999999997 Td (- MNIST dataset.) Tj ET
+BT /F1 11 Tf 50.0 595.3999999999996 Td (- Identical basic CNN on every peer.) Tj ET
+BT /F1 11 Tf 50.0 563.4999999999995 Td (- Local training with CrossEntropyLoss and Adam.) Tj ET
+BT /F1 11 Tf 50.0 531.5999999999995 Td (- P2P parameter exchange without raw data sharing.) Tj ET
+BT /F1 11 Tf 50.0 499.6999999999994 Td (- Decentralized aggregation without permanent central server.) Tj ET
+BT /F1 11 Tf 50.0 467.79999999999944 Td (- Repeated rounds and final global evaluation.) Tj ET
+BT /F2 13 Tf 50.0 435.89999999999947 Td (2.3 Proposed Solution) Tj ET
+BT /F1 11 Tf 50.0 411.04999999999944 Td (Swarm-style learning: each peer trains on its own partition, pushes its trained state dict to peers over HTTP, a rotating coordinator averages the models, and the aggregated model is pushed back.) Tj ET
+BT /F2 13 Tf 50.0 379.14999999999947 Td (2.4 Main Features) Tj ET
+BT /F1 11 Tf 50.0 354.29999999999944 Td (- Six peer containers with unique IDs and isolated model/data ownership.) Tj ET
+BT /F1 11 Tf 50.0 322.39999999999947 Td (- IID and Non-IID partitioning support.) Tj ET
+BT /F1 11 Tf 50.0 290.4999999999995 Td (- Local training loop with configurable epochs and batch size.) Tj ET
+BT /F1 11 Tf 50.0 258.5999999999995 Td (- Decentralized aggregation primitive \(swarm mean\).) Tj ET
+BT /F1 11 Tf 50.0 226.69999999999953 Td (- Global model evaluation on a common test set.) Tj ET
+BT /F2 13 Tf 50.0 194.79999999999956 Td (2.5 Technology Stack) Tj ET
+BT /F1 11 Tf 50.0 169.94999999999956 Td (- Python 3.10) Tj ET
+BT /F1 11 Tf 50.0 138.04999999999959 Td (- PyTorch 2.2 \(CPU\)) Tj ET
+BT /F1 11 Tf 50.0 106.14999999999958 Td (- torchvision 0.17 \(MNIST\)) Tj ET
+BT /F1 11 Tf 50.0 74.24999999999957 Td (- FastAPI + Uvicorn) Tj ET
+BT /F1 11 Tf 50.0 42.34999999999957 Td (- Pydantic + Requests) Tj ET
+BT /F1 11 Tf 50.0 10.44999999999957 Td (- Docker + Docker Compose) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 3125 >>
+stream
+BT /F2 13 Tf 50.0 770.0 Td (2.6 Why These Technologies) Tj ET
+BT /F1 11 Tf 50.0 745.15 Td (- PyTorch: deep learning flexibility.) Tj ET
+BT /F1 11 Tf 50.0 713.2499999999999 Td (- FastAPI: minimal REST framework for peer endpoints.) Tj ET
+BT /F1 11 Tf 50.0 681.3499999999998 Td (- Docker Compose: multi-container orchestration with custom network.) Tj ET
+BT /F2 13 Tf 50.0 649.4499999999997 Td (2.7 Scope and Limitations) Tj ET
+BT /F1 11 Tf 50.0 624.5999999999997 Td (Prototype scope: single CNN, CPU training, no Byzantine tolerance, no security, no persistence of trained models.) Tj ET
+BT /F1 11 Tf 50.0 592.6999999999996 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 562.7499999999995 Td (3. Complete System Architecture) Tj ET
+BT /F2 13 Tf 50.0 533.5499999999995 Td (3.1 Overall Architecture) Tj ET
+BT /F3 8 Tf 50.0 508.6999999999995 Td (        User / Client) Tj ET
+BT /F3 8 Tf 50.0 485.49999999999943 Td (             |) Tj ET
+BT /F3 8 Tf 50.0 462.2999999999994 Td (             v) Tj ET
+BT /F3 8 Tf 50.0 439.09999999999934 Td (   +-------------+) Tj ET
+BT /F3 8 Tf 50.0 415.8999999999993 Td (   | FastAPI App |) Tj ET
+BT /F3 8 Tf 50.0 392.69999999999925 Td (   |  \(Peer\)     |) Tj ET
+BT /F3 8 Tf 50.0 369.4999999999992 Td (   +------+------+) Tj ET
+BT /F3 8 Tf 50.0 346.29999999999916 Td (          | HTTP /model \(JSON state dict\)) Tj ET
+BT /F3 8 Tf 50.0 323.0999999999991 Td (          v) Tj ET
+BT /F3 8 Tf 50.0 299.89999999999907 Td (   +-----------------------------+) Tj ET
+BT /F3 8 Tf 50.0 276.699999999999 Td (   |  Peer 1 \(CNN + MNIST part\) |) Tj ET
+BT /F3 8 Tf 50.0 253.499999999999 Td (   +-----------------------------+) Tj ET
+BT /F3 8 Tf 50.0 230.29999999999902 Td (          |) Tj ET
+BT /F3 8 Tf 50.0 207.09999999999903 Td (          v) Tj ET
+BT /F3 8 Tf 50.0 183.89999999999904 Td (   +-----------------------------+) Tj ET
+BT /F3 8 Tf 50.0 160.69999999999905 Td (   |  Peer 6 \(CNN + MNIST part\) |) Tj ET
+BT /F3 8 Tf 50.0 137.49999999999906 Td (   +-----------------------------+) Tj ET
+BT /F3 8 Tf 50.0 114.29999999999907 Td (          |) Tj ET
+BT /F3 8 Tf 50.0 91.09999999999908 Td (          v) Tj ET
+BT /F3 8 Tf 50.0 67.8999999999991 Td (   Rotating coordinator: collect trained state dicts) Tj ET
+BT /F3 8 Tf 50.0 44.69999999999909 Td (   -> swarm mean -> distribute aggregated model) Tj ET
+BT /F3 8 Tf 50.0 21.49999999999909 Td (          |) Tj ET
+BT /F3 8 Tf 50.0 -1.7000000000009088 Td (          v) Tj ET
+BT /F3 8 Tf 50.0 -24.900000000000908 Td (   +-----------------------------+) Tj ET
+BT /F3 8 Tf 50.0 -48.10000000000091 Td (   | Global CNN \(aggregated\)     |) Tj ET
+BT /F3 8 Tf 50.0 -71.3000000000009 Td (   +-----------------------------+) Tj ET
+BT /F3 8 Tf 50.0 -94.5000000000009 Td (          |) Tj ET
+BT /F3 8 Tf 50.0 -117.70000000000088 Td (          v) Tj ET
+BT /F3 8 Tf 50.0 -140.9000000000009 Td (   +-----------------------------+) Tj ET
+BT /F3 8 Tf 50.0 -164.10000000000088 Td (   | Common MNIST test set       |) Tj ET
+BT /F3 8 Tf 50.0 -187.30000000000086 Td (   +-----------------------------+) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 2382 >>
+stream
+BT /F2 13 Tf 50.0 770.0 Td (3.2 Component Summary) Tj ET
+BT /F1 11 Tf 50.0 745.15 Td (- Six peer containers: FastAPI server + CNN + local MNIST partition.) Tj ET
+BT /F1 11 Tf 50.0 713.2499999999999 Td (- Peer-to-peer: HTTP POST/GET `/model` over Docker bridge network.) Tj ET
+BT /F1 11 Tf 50.0 681.3499999999998 Td (- Aggregation: coordinator peer averages state dicts.) Tj ET
+BT /F1 11 Tf 50.0 649.4499999999997 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 619.4999999999997 Td (4. Complete Folder and File Structure) Tj ET
+BT /F3 8 Tf 50.0 590.2999999999996 Td (Swarm-atmos/) Tj ET
+BT /F3 8 Tf 50.0 567.0999999999996 Td (??? Dockerfile) Tj ET
+BT /F3 8 Tf 50.0 543.8999999999995 Td (??? docker-compose.yml) Tj ET
+BT /F3 8 Tf 50.0 520.6999999999995 Td (??? requirements.txt) Tj ET
+BT /F3 8 Tf 50.0 497.49999999999943 Td (??? README.md) Tj ET
+BT /F3 8 Tf 50.0 474.2999999999994 Td (??? aggregation/) Tj ET
+BT /F3 8 Tf 50.0 451.09999999999934 Td (?   ??? __init__.py) Tj ET
+BT /F3 8 Tf 50.0 427.8999999999993 Td (?   ??? swarm.py) Tj ET
+BT /F3 8 Tf 50.0 404.69999999999925 Td (??? communication/) Tj ET
+BT /F3 8 Tf 50.0 381.4999999999992 Td (?   ??? __init__.py) Tj ET
+BT /F3 8 Tf 50.0 358.29999999999916 Td (?   ??? p2p_client.py) Tj ET
+BT /F3 8 Tf 50.0 335.0999999999991 Td (??? config/) Tj ET
+BT /F3 8 Tf 50.0 311.89999999999907 Td (?   ??? __init__.py) Tj ET
+BT /F3 8 Tf 50.0 288.699999999999 Td (?   ??? swarm_config.py) Tj ET
+BT /F3 8 Tf 50.0 265.499999999999 Td (??? data/) Tj ET
+BT /F3 8 Tf 50.0 242.299999999999 Td (?   ??? __init__.py) Tj ET
+BT /F3 8 Tf 50.0 219.099999999999 Td (?   ??? mnist.py) Tj ET
+BT /F3 8 Tf 50.0 195.899999999999 Td (??? docs/) Tj ET
+BT /F3 8 Tf 50.0 172.69999999999902 Td (?   ??? swarm_mesh.html) Tj ET
+BT /F3 8 Tf 50.0 149.49999999999903 Td (??? models/) Tj ET
+BT /F3 8 Tf 50.0 126.29999999999905 Td (?   ??? __init__.py) Tj ET
+BT /F3 8 Tf 50.0 103.09999999999906 Td (?   ??? cnn.py) Tj ET
+BT /F3 8 Tf 50.0 79.89999999999907 Td (??? peer/) Tj ET
+BT /F3 8 Tf 50.0 56.69999999999907 Td (    ??? __init__.py) Tj ET
+BT /F3 8 Tf 50.0 33.49999999999907 Td (    ??? main.py) Tj ET
+BT /F3 8 Tf 50.0 10.299999999999068 Td (    ??? swarm.py) Tj ET
+BT /F1 11 Tf 50.0 -12.900000000000931 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 17 0 R >>
+endobj
+17 0 obj
+<< /Length 2317 >>
+stream
+BT /F2 16 Tf 50.0 770.0 Td (5. Detailed Code-Level Explanation) Tj ET
+BT /F2 13 Tf 50.0 740.8 Td (5.1 `config/swarm_config.py`) Tj ET
+BT /F1 11 Tf 50.0 715.9499999999999 Td (Central environment-driven configuration. Defaults: `PEER_ID=1`, `PEER_PORT=8000`, `LOCAL_EPOCHS=1`, `BATCH_SIZE=64`, `COMMUNICATION_ROUNDS=3`, `COMMUNICATION_TIMEOUT_SECONDS=30`, `MNIST_ROOT=./data/mnist`, `NUM_PARTIES=6`, `PARTITION_STRATEGY=iid`, `GLOBAL_EPOCH=0`, `TEST_SPLIT=0.1`, `RANDOM_SEED=42`.) Tj ET
+BT /F2 13 Tf 50.0 684.0499999999998 Td (5.2 `models/cnn.py`) Tj ET
+BT /F1 11 Tf 50.0 659.1999999999998 Td (`BasicCNN`: Conv2D\(1->32,3,1,1\) -> ReLU -> MaxPool\(2\); Conv2D\(32->64,3,1,1\) -> ReLU -> MaxPool\(2\); Flatten; FC\(3136->128\) -> ReLU; FC\(128->10\).) Tj ET
+BT /F1 11 Tf 50.0 627.2999999999997 Td (`train_model`: CrossEntropyLoss + Adam\(lr=1e-3\); configurable epochs; returns per-epoch loss and accuracy.) Tj ET
+BT /F1 11 Tf 50.0 595.3999999999996 Td (`evaluate_model`: accuracy on a DataLoader.) Tj ET
+BT /F2 13 Tf 50.0 563.4999999999995 Td (5.3 `data/mnist.py`) Tj ET
+BT /F1 11 Tf 50.0 538.6499999999995 Td (`get_mnist_dataset`, `get_test_dataset`, `_split_iid`, `_split_non_iid`, `partition_dataset`, `get_peer_dataset`, `make_dataloader`.) Tj ET
+BT /F2 13 Tf 50.0 506.7499999999995 Td (5.4 `peer/swarm.py`) Tj ET
+BT /F1 11 Tf 50.0 481.89999999999947 Td (`Peer` class with `get_state_dict`, `load_state_dict`, deterministic init.) Tj ET
+BT /F2 13 Tf 50.0 449.9999999999995 Td (5.5 `communication/p2p_client.py`) Tj ET
+BT /F1 11 Tf 50.0 425.14999999999947 Td (`peer_base_url`, `send_state_dict`, `send_model`, `fetch_model`.) Tj ET
+BT /F2 13 Tf 50.0 393.2499999999995 Td (5.6 `aggregation/swarm.py`) Tj ET
+BT /F1 11 Tf 50.0 368.39999999999947 Td (`average_state_dicts`, `run_aggregation_round`, `run_swarm_round`, `run_collaborative_rounds`, `evaluate_global_model`.) Tj ET
+BT /F2 13 Tf 50.0 336.4999999999995 Td (5.7 `peer/main.py`) Tj ET
+BT /F1 11 Tf 50.0 311.64999999999947 Td (FastAPI with `/health`, `/model` GET/POST.) Tj ET
+BT /F1 11 Tf 50.0 279.7499999999995 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 249.7999999999995 Td (6. Docker: Complete Technical Explanation) Tj ET
+BT /F2 13 Tf 50.0 220.5999999999995 Td (6.1 Dockerfile) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 19 0 R >>
+endobj
+19 0 obj
+<< /Length 4544 >>
+stream
+BT /F3 8 Tf 50.0 770.0 Td (FROM python:3.10-slim) Tj ET
+BT /F3 8 Tf 50.0 746.8 Td (ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1) Tj ET
+BT /F3 8 Tf 50.0 723.5999999999999 Td (WORKDIR /app) Tj ET
+BT /F3 8 Tf 50.0 700.3999999999999 Td (RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*) Tj ET
+BT /F3 8 Tf 50.0 677.1999999999998 Td (COPY requirements.txt /app/requirements.txt) Tj ET
+BT /F3 8 Tf 50.0 653.9999999999998 Td (RUN pip install --no-cache-dir -r requirements.txt) Tj ET
+BT /F3 8 Tf 50.0 630.7999999999997 Td (COPY peer/ ./peer/) Tj ET
+BT /F3 8 Tf 50.0 607.5999999999997 Td (COPY models/ ./models/) Tj ET
+BT /F3 8 Tf 50.0 584.3999999999996 Td (COPY config/ ./config/) Tj ET
+BT /F3 8 Tf 50.0 561.1999999999996 Td (COPY data/ ./data/) Tj ET
+BT /F3 8 Tf 50.0 537.9999999999995 Td (COPY communication/ ./communication/) Tj ET
+BT /F3 8 Tf 50.0 514.7999999999995 Td (COPY aggregation/ ./aggregation/) Tj ET
+BT /F3 8 Tf 50.0 491.59999999999945 Td (EXPOSE 8000) Tj ET
+BT /F3 8 Tf 50.0 468.3999999999994 Td (CMD ["uvicorn", "peer.main:app", "--host", "0.0.0.0", "--port", "8000"]) Tj ET
+BT /F2 13 Tf 50.0 445.19999999999936 Td (6.2 Docker Compose) Tj ET
+BT /F1 11 Tf 50.0 420.34999999999934 Td (Six services, one per peer, with bridge network and health checks.) Tj ET
+BT /F2 13 Tf 50.0 388.44999999999936 Td (6.3 Lifecycle Commands) Tj ET
+BT /F1 11 Tf 50.0 363.59999999999934 Td (`docker compose build`, `docker compose up -d`, `docker compose down`, `docker compose ps`, `docker compose logs -f`.) Tj ET
+BT /F1 11 Tf 50.0 331.69999999999936 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 301.7499999999994 Td (7. Environment Variables and Configuration) Tj ET
+BT /F2 9 Tf 50.0 272.5499999999994 Td (Variable) Tj ET
+BT /F2 9 Tf 170.0 272.5499999999994 Td (Purpose) Tj ET
+BT /F2 9 Tf 290.0 272.5499999999994 Td (Default) Tj ET
+50.0 222.39999999999935 m 650.0 222.39999999999935 l S
+BT /F1 9 Tf 50.0 211.39999999999935 Td (---) Tj ET
+BT /F1 9 Tf 170.0 211.39999999999935 Td (---) Tj ET
+BT /F1 9 Tf 290.0 211.39999999999935 Td (---) Tj ET
+BT /F1 9 Tf 50.0 158.24999999999932 Td (`PEER_ID`) Tj ET
+BT /F1 9 Tf 170.0 158.24999999999932 Td (Unique peer ID) Tj ET
+BT /F1 9 Tf 290.0 158.24999999999932 Td (`1`) Tj ET
+BT /F1 9 Tf 50.0 105.0999999999993 Td (`PEER_PORT`) Tj ET
+BT /F1 9 Tf 170.0 105.0999999999993 Td (Peer HTTP port) Tj ET
+BT /F1 9 Tf 290.0 105.0999999999993 Td (`8000`) Tj ET
+BT /F1 9 Tf 50.0 51.94999999999931 Td (`LOCAL_EPOCHS`) Tj ET
+BT /F1 9 Tf 170.0 51.94999999999931 Td (Local training epochs) Tj ET
+BT /F1 9 Tf 290.0 51.94999999999931 Td (`1`) Tj ET
+BT /F1 9 Tf 50.0 -1.2000000000006867 Td (`BATCH_SIZE`) Tj ET
+BT /F1 9 Tf 170.0 -1.2000000000006867 Td (Local batch size) Tj ET
+BT /F1 9 Tf 290.0 -1.2000000000006867 Td (`64`) Tj ET
+BT /F1 9 Tf 50.0 -54.35000000000068 Td (`COMMUNICATION_ROUNDS`) Tj ET
+BT /F1 9 Tf 170.0 -54.35000000000068 Td (Rounds to run) Tj ET
+BT /F1 9 Tf 290.0 -54.35000000000068 Td (`3`) Tj ET
+BT /F1 9 Tf 50.0 -107.50000000000068 Td (`COMMUNICATION_TIMEOUT_SECONDS`) Tj ET
+BT /F1 9 Tf 170.0 -107.50000000000068 Td (P2P timeout) Tj ET
+BT /F1 9 Tf 290.0 -107.50000000000068 Td (`30`) Tj ET
+BT /F1 9 Tf 50.0 -160.6500000000007 Td (`MNIST_ROOT`) Tj ET
+BT /F1 9 Tf 170.0 -160.6500000000007 Td (MNIST data root) Tj ET
+BT /F1 9 Tf 290.0 -160.6500000000007 Td (`./data/mnist`) Tj ET
+BT /F1 9 Tf 50.0 -213.80000000000072 Td (`NUM_PARTIES`) Tj ET
+BT /F1 9 Tf 170.0 -213.80000000000072 Td (Number of parties) Tj ET
+BT /F1 9 Tf 290.0 -213.80000000000072 Td (`6`) Tj ET
+BT /F1 9 Tf 50.0 -266.9500000000007 Td (`PARTITION_STRATEGY`) Tj ET
+BT /F1 9 Tf 170.0 -266.9500000000007 Td (`iid` or `non_iid`) Tj ET
+BT /F1 9 Tf 290.0 -266.9500000000007 Td (`iid`) Tj ET
+BT /F1 9 Tf 50.0 -320.10000000000076 Td (`GLOBAL_EPOCH`) Tj ET
+BT /F1 9 Tf 170.0 -320.10000000000076 Td (Global epoch counter) Tj ET
+BT /F1 9 Tf 290.0 -320.10000000000076 Td (`0`) Tj ET
+BT /F1 9 Tf 50.0 -373.2500000000008 Td (`TEST_SPLIT`) Tj ET
+BT /F1 9 Tf 170.0 -373.2500000000008 Td (Test split fraction) Tj ET
+BT /F1 9 Tf 290.0 -373.2500000000008 Td (`0.1`) Tj ET
+BT /F1 9 Tf 50.0 -426.40000000000083 Td (`RANDOM_SEED`) Tj ET
+BT /F1 9 Tf 170.0 -426.40000000000083 Td (Model init seed) Tj ET
+BT /F1 9 Tf 290.0 -426.40000000000083 Td (`42`) Tj ET
+BT /F1 11 Tf 50.0 -479.55000000000086 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+endstream
+endobj
+20 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 21 0 R >>
+endobj
+21 0 obj
+<< /Length 2466 >>
+stream
+BT /F2 16 Tf 50.0 770.0 Td (8. Exact Execution Workflow) Tj ET
+BT /F2 13 Tf 50.0 740.8 Td (8.1 Starting Point) Tj ET
+BT /F1 11 Tf 50.0 715.9499999999999 Td (The developer runs:) Tj ET
+BT /F3 8 Tf 50.0 684.0499999999998 Td (docker compose up -d) Tj ET
+BT /F2 13 Tf 50.0 660.8499999999998 Td (8.2 Step-by-Step Execution) Tj ET
+BT /F1 11 Tf 50.0 635.9999999999998 Td (1. Docker Compose reads `docker-compose.yml`.) Tj ET
+BT /F1 11 Tf 50.0 604.0999999999997 Td (2. For each of the six services \(`peer1`...`peer6`\), it creates a container from the built image.) Tj ET
+BT /F1 11 Tf 50.0 572.1999999999996 Td (3. Each container joins the `swarmnet` bridge network and maps host port `8NN` to container port `8000`.) Tj ET
+BT /F1 11 Tf 50.0 540.2999999999995 Td (4. Container start command: `uvicorn peer.main:app --host 0.0.0.0 --port 8000`.) Tj ET
+BT /F1 11 Tf 50.0 508.39999999999947 Td (5. uvicorn imports the ASGI app from `peer.main`.) Tj ET
+BT /F1 11 Tf 50.0 476.4999999999995 Td (6. FastAPI initializes; lifespan startup constructs `Peer\(peer_id, port\)`.) Tj ET
+BT /F1 11 Tf 50.0 444.5999999999995 Td (7. `Peer.__init__` seeds torch with 42, creates `BasicCNN`, applies kaiming init, sets CPU device.) Tj ET
+BT /F1 11 Tf 50.0 412.69999999999953 Td (8. FastAPI starts HTTP server on `0.0.0.0:8000`.) Tj ET
+BT /F1 11 Tf 50.0 380.79999999999956 Td (9. Docker healthcheck polls `GET /health` every 10 seconds.) Tj ET
+BT /F1 11 Tf 50.0 348.8999999999996 Td (10. Peer is ready; no training loop is running yet.) Tj ET
+BT /F2 13 Tf 50.0 316.9999999999996 Td (8.3 User Interaction) Tj ET
+BT /F1 11 Tf 50.0 292.1499999999996 Td (User sends HTTP request to a peer, e.g. `GET /model` or `POST /model`.) Tj ET
+BT /F2 13 Tf 50.0 260.2499999999996 Td (8.4 Request Processing) Tj ET
+BT /F1 11 Tf 50.0 235.3999999999996 Td (Request -> FastAPI route -> `Peer.get_state_dict` / `load_state_dict` -> response.) Tj ET
+BT /F1 11 Tf 50.0 203.49999999999963 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 173.54999999999964 Td (9. Background Processes and Internal Mechanisms) Tj ET
+BT /F2 13 Tf 50.0 144.34999999999965 Td (9.1 FastAPI / Uvicorn) Tj ET
+BT /F1 11 Tf 50.0 119.49999999999966 Td (- uvicorn runs an async event loop.) Tj ET
+BT /F1 11 Tf 50.0 87.59999999999965 Td (- Lifespan startup/shutdown.) Tj ET
+BT /F1 11 Tf 50.0 55.69999999999965 Td (- No background tasks registered in the delivered code.) Tj ET
+endstream
+endobj
+22 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 23 0 R >>
+endobj
+23 0 obj
+<< /Length 2134 >>
+stream
+BT /F2 13 Tf 50.0 770.0 Td (9.2 Docker Healthchecks) Tj ET
+BT /F1 11 Tf 50.0 745.15 Td (- Periodically run inside container via `python -c "import urllib.request; urllib.request.urlopen\('http://localhost:8000/health'\)"`.) Tj ET
+BT /F1 11 Tf 50.0 713.2499999999999 Td (- Interval 10s, timeout 5s, retries 5, start_period 30s.) Tj ET
+BT /F2 13 Tf 50.0 681.3499999999998 Td (9.3 Logging) Tj ET
+BT /F1 11 Tf 50.0 656.4999999999998 Td (- Python `logging` basicConfig; uvicorn access logs.) Tj ET
+BT /F2 13 Tf 50.0 624.5999999999997 Td (9.4 Networking) Tj ET
+BT /F1 11 Tf 50.0 599.7499999999997 Td (- Bridge network; HTTP on container port 8000; service-name DNS.) Tj ET
+BT /F2 13 Tf 50.0 567.8499999999996 Td (9.5 Model Inference) Tj ET
+BT /F1 11 Tf 50.0 542.9999999999995 Td (- CPU inference via PyTorch tensors; deterministic seed.) Tj ET
+BT /F1 11 Tf 50.0 511.0999999999995 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 481.1499999999995 Td (10. Complete Data Flow) Tj ET
+BT /F2 13 Tf 50.0 451.94999999999953 Td (10.1 End-to-End Data Flow) Tj ET
+BT /F1 11 Tf 50.0 427.0999999999995 Td (MNIST download -> train/test split -> partition -> DataLoader -> train -> state dict -> JSON -> P2P POST -> aggregate -> distribute -> eval.) Tj ET
+BT /F2 13 Tf 50.0 395.19999999999953 Td (10.2 Flow Steps) Tj ET
+BT /F1 11 Tf 50.0 370.3499999999995 Td (1. MNIST download via torchvision.) Tj ET
+BT /F1 11 Tf 50.0 338.44999999999953 Td (2. Train/test split.) Tj ET
+BT /F1 11 Tf 50.0 306.54999999999956 Td (3. Partition among peers.) Tj ET
+BT /F1 11 Tf 50.0 274.6499999999996 Td (4. Local training.) Tj ET
+BT /F1 11 Tf 50.0 242.7499999999996 Td (5. State dict serialization.) Tj ET
+BT /F1 11 Tf 50.0 210.84999999999962 Td (6. P2P exchange.) Tj ET
+BT /F1 11 Tf 50.0 178.94999999999965 Td (7. Aggregation.) Tj ET
+BT /F1 11 Tf 50.0 147.04999999999967 Td (8. Distribution.) Tj ET
+BT /F1 11 Tf 50.0 115.14999999999968 Td (9. Global evaluation.) Tj ET
+BT /F1 11 Tf 50.0 83.24999999999967 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+endstream
+endobj
+24 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 25 0 R >>
+endobj
+25 0 obj
+<< /Length 1957 >>
+stream
+BT /F2 16 Tf 50.0 770.0 Td (11. Installation and Execution Guide) Tj ET
+BT /F2 13 Tf 50.0 740.8 Td (11.1 Prerequisites) Tj ET
+BT /F1 11 Tf 50.0 715.9499999999999 Td (- Docker Desktop / Engine with compose.) Tj ET
+BT /F1 11 Tf 50.0 684.0499999999998 Td (- Docker images build requires network for pip install.) Tj ET
+BT /F2 13 Tf 50.0 652.1499999999997 Td (11.2 Commands) Tj ET
+BT /F3 8 Tf 50.0 627.2999999999997 Td (docker compose build) Tj ET
+BT /F3 8 Tf 50.0 604.0999999999997 Td (docker compose up -d) Tj ET
+BT /F3 8 Tf 50.0 580.8999999999996 Td (docker compose ps) Tj ET
+BT /F3 8 Tf 50.0 557.6999999999996 Td (docker compose logs -f) Tj ET
+BT /F3 8 Tf 50.0 534.4999999999995 Td (curl http://localhost:8001/health) Tj ET
+BT /F3 8 Tf 50.0 511.2999999999995 Td (docker compose exec swarm-peer-1 python -c "...") Tj ET
+BT /F3 8 Tf 50.0 488.09999999999945 Td (docker compose down) Tj ET
+BT /F2 13 Tf 50.0 464.8999999999994 Td (11.3 Non-Docker Method) Tj ET
+BT /F3 8 Tf 50.0 440.0499999999994 Td (pip install -r requirements.txt) Tj ET
+BT /F3 8 Tf 50.0 416.84999999999934 Td (PEER_ID=1 uvicorn peer.main:app --host 0.0.0.0 --port 8000) Tj ET
+BT /F1 11 Tf 50.0 393.6499999999993 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 363.6999999999993 Td (12. Testing and Validation) Tj ET
+BT /F2 13 Tf 50.0 334.4999999999993 Td (12.1 Available Tests) Tj ET
+BT /F1 11 Tf 50.0 309.6499999999993 Td (None in delivered code.) Tj ET
+BT /F2 13 Tf 50.0 277.7499999999993 Td (12.2 Manual Verification) Tj ET
+BT /F1 11 Tf 50.0 252.8999999999993 Td (- Health endpoint.) Tj ET
+BT /F1 11 Tf 50.0 220.99999999999932 Td (- P2P GET /model.) Tj ET
+BT /F1 11 Tf 50.0 189.09999999999934 Td (- Logs.) Tj ET
+BT /F1 11 Tf 50.0 157.19999999999936 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 127.24999999999937 Td (13. Troubleshooting Guide) Tj ET
+endstream
+endobj
+26 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 27 0 R >>
+endobj
+27 0 obj
+<< /Length 2373 >>
+stream
+BT /F2 9 Tf 50.0 770.0 Td (Problem) Tj ET
+BT /F2 9 Tf 170.0 770.0 Td (Possible Cause) Tj ET
+BT /F2 9 Tf 290.0 770.0 Td (Solution) Tj ET
+50.0 719.8500000000001 m 650.0 719.8500000000001 l S
+BT /F1 9 Tf 50.0 708.8500000000001 Td (---) Tj ET
+BT /F1 9 Tf 170.0 708.8500000000001 Td (---) Tj ET
+BT /F1 9 Tf 290.0 708.8500000000001 Td (---) Tj ET
+BT /F1 9 Tf 50.0 655.7000000000003 Td (Container unhealthy) Tj ET
+BT /F1 9 Tf 170.0 655.7000000000003 Td (Healthcheck fail) Tj ET
+BT /F1 9 Tf 290.0 655.7000000000003 Td (check logs) Tj ET
+BT /F1 9 Tf 50.0 602.5500000000004 Td (Port conflict) Tj ET
+BT /F1 9 Tf 170.0 602.5500000000004 Td (800N already in use) Tj ET
+BT /F1 9 Tf 290.0 602.5500000000004 Td (change mapping) Tj ET
+BT /F1 9 Tf 50.0 549.4000000000005 Td (Missing env) Tj ET
+BT /F1 9 Tf 170.0 549.4000000000005 Td (Config defaults) Tj ET
+BT /F1 9 Tf 290.0 549.4000000000005 Td (set env) Tj ET
+BT /F1 9 Tf 50.0 496.2500000000006 Td (Dependency install fail) Tj ET
+BT /F1 9 Tf 170.0 496.2500000000006 Td (PyPI CDN blocked) Tj ET
+BT /F1 9 Tf 290.0 496.2500000000006 Td (retry) Tj ET
+BT /F1 11 Tf 50.0 443.1000000000006 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 413.1500000000006 Td (14. Security and Best Practices) Tj ET
+BT /F2 13 Tf 50.0 383.9500000000006 Td (14.1 Implemented Security Measures) Tj ET
+BT /F1 11 Tf 50.0 359.1000000000006 Td (- No authentication or authorization implemented in the delivered code.) Tj ET
+BT /F1 11 Tf 50.0 327.2000000000006 Td (- No secrets or API keys stored in source code.) Tj ET
+BT /F1 11 Tf 50.0 295.30000000000064 Td (- Environment variables passed via Docker Compose `environment`.) Tj ET
+BT /F2 13 Tf 50.0 263.40000000000066 Td (14.2 Recommended Improvements) Tj ET
+BT /F1 11 Tf 50.0 238.55000000000067 Td (- Secret management via Docker secrets / .env with restricted permissions.) Tj ET
+BT /F1 11 Tf 50.0 206.6500000000007 Td (- TLS for inter-peer communication.) Tj ET
+BT /F1 11 Tf 50.0 174.7500000000007 Td (- Input validation beyond Pydantic models.) Tj ET
+BT /F1 11 Tf 50.0 142.85000000000073 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 112.90000000000073 Td (15. Limitations and Future Enhancements) Tj ET
+BT /F2 13 Tf 50.0 83.70000000000073 Td (15.1 Current Limitations) Tj ET
+endstream
+endobj
+28 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 29 0 R >>
+endobj
+29 0 obj
+<< /Length 2815 >>
+stream
+BT /F1 11 Tf 50.0 770.0 Td (- No Byzantine fault tolerance.) Tj ET
+BT /F1 11 Tf 50.0 738.0999999999999 Td (- No persistent storage of trained models.) Tj ET
+BT /F1 11 Tf 50.0 706.1999999999998 Td (- Prototype CNN only.) Tj ET
+BT /F1 11 Tf 50.0 674.2999999999997 Td (- No frontend.) Tj ET
+BT /F2 13 Tf 50.0 642.3999999999996 Td (15.2 Future Enhancements) Tj ET
+BT /F1 11 Tf 50.0 617.5499999999996 Td (- Real swarm aggregation strategies.) Tj ET
+BT /F1 11 Tf 50.0 585.6499999999995 Td (- Persistent model checkpoints.) Tj ET
+BT /F1 11 Tf 50.0 553.7499999999994 Td (- Monitoring and metrics.) Tj ET
+BT /F1 11 Tf 50.0 521.8499999999993 Td (- Security hardening.) Tj ET
+BT /F1 11 Tf 50.0 489.94999999999936 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 459.9999999999994 Td (16. Final Technical Summary) Tj ET
+BT /F1 11 Tf 50.0 430.7999999999994 Td (The project implements a decentralized swarm learning system on MNIST using six Dockerized peers. Each peer runs an identical CNN, trains on its own partition, exchanges model parameters via HTTP P2P, a rotating coordinator aggregates via swarm mean, distributes the global model, and evaluates on a common test set.) Tj ET
+BT /F1 11 Tf 50.0 398.8999999999994 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 368.9499999999994 Td (17. Diagrams and Visual Explanations) Tj ET
+BT /F2 13 Tf 50.0 339.74999999999943 Td (17.1 System Architecture Diagram) Tj ET
+BT /F3 8 Tf 50.0 314.8999999999994 Td (User -> FastAPI Peer -> P2P HTTP -> Coordinator -> Global Model -> Test Set) Tj ET
+BT /F2 13 Tf 50.0 291.69999999999936 Td (17.2 Execution Flow Diagram) Tj ET
+BT /F3 8 Tf 50.0 266.84999999999934 Td (docker compose up -d -> build -> start containers -> uvicorn -> Peer init -> /health -> requests) Tj ET
+BT /F2 13 Tf 50.0 243.64999999999935 Td (17.3 Docker Lifecycle Diagram) Tj ET
+BT /F3 8 Tf 50.0 218.79999999999936 Td (docker compose build -> docker images -> docker compose up -> running -> docker compose down) Tj ET
+BT /F2 13 Tf 50.0 195.59999999999937 Td (17.4 Data Flow Diagram) Tj ET
+BT /F3 8 Tf 50.0 170.74999999999937 Td (MNIST -> partition -> train -> state dict -> P2P -> aggregate -> distribute -> eval) Tj ET
+BT /F1 11 Tf 50.0 147.5499999999994 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 117.5999999999994 Td (18. PDF Formatting and Presentation) Tj ET
+BT /F1 11 Tf 50.0 88.3999999999994 Td (The final report is generated as a professional PDF with cover page, TOC, chapters, code blocks, tables, diagrams.) Tj ET
+BT /F1 11 Tf 50.0 56.49999999999939 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+endstream
+endobj
+30 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 31 0 R >>
+endobj
+31 0 obj
+<< /Length 338 >>
+stream
+BT /F2 16 Tf 50.0 770.0 Td (19. Accuracy Requirements) Tj ET
+BT /F1 11 Tf 50.0 740.8 Td (- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -) Tj ET
+BT /F2 16 Tf 50.0 710.8499999999999 Td (20. Final Deliverable) Tj ET
+BT /F1 11 Tf 50.0 681.6499999999999 Td (**Project_Final_Technical_Report.pdf**) Tj ET
+endstream
+endobj
+xref
+0 32
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000199 00000 n 
+0000000269 00000 n 
+0000000344 00000 n 
+0000000412 00000 n 
+0000000558 00000 n 
+0000003270 00000 n 
+0000003416 00000 n 
+0000006582 00000 n 
+0000006730 00000 n 
+0000009285 00000 n 
+0000009433 00000 n 
+0000012611 00000 n 
+0000012759 00000 n 
+0000015194 00000 n 
+0000015342 00000 n 
+0000017712 00000 n 
+0000017860 00000 n 
+0000022457 00000 n 
+0000022605 00000 n 
+0000025124 00000 n 
+0000025272 00000 n 
+0000027459 00000 n 
+0000027607 00000 n 
+0000029617 00000 n 
+0000029765 00000 n 
+0000032191 00000 n 
+0000032339 00000 n 
+0000035207 00000 n 
+0000035355 00000 n 
+trailer
+<< /Size 32 /Root 1 0 R >>
+startxref
+35745
+%%EOF
