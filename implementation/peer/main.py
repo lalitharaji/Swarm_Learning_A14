@@ -1,11 +1,12 @@
 import logging
 from contextlib import asynccontextmanager
-from typing import Any, Dict
+from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
 
-from config.swarm_config import PEER_ID, PEER_PORT, LOCAL_EPOCHS, BATCH_SIZE
+from aggregation.swarm import run_aggregation_round
+from config.swarm_config import PEER_ID, PEER_PORT, LOCAL_EPOCHS, BATCH_SIZE, NUM_PARTIES, PARTITION_STRATEGY
 from peer.swarm import Peer
 from models.cnn import train_model
 from data.mnist import get_peer_dataset, make_dataloader
@@ -22,6 +23,12 @@ class ModelExchangeRequest(BaseModel):
     """Payload used to exchange model parameters between peers."""
 
     state_dict: Dict[str, Any]
+
+
+class AggregateRequest(BaseModel):
+    """Payload used to instruct an elected leader peer to aggregate a round."""
+
+    participants: Optional[List[int]] = None
 
 
 # Training lock to prevent conflicting training operations on the same peer
@@ -67,7 +74,9 @@ def get_model() -> Dict[str, Any]:
 
 
 @app.post("/train")
-def local_train() -> Dict[str, Any]:
+def local_train(
+    strategy: Optional[str] = Query(default=None, description="Partition strategy: 'iid' or 'non_iid'"),
+) -> Dict[str, Any]:
     """Trigger local training on this peer's CNN using its own dataset.
 
     Trains the existing model (weights carry over from previous rounds)
@@ -88,9 +97,10 @@ def local_train() -> Dict[str, Any]:
 
     try:
         peer = app.state.peer
+        active_strategy = strategy or PARTITION_STRATEGY
 
-        # Get peer's partitioned MNIST dataset (each peer has its own IID split)
-        dataset = get_peer_dataset(peer_id=peer.peer_id)
+        # Get peer's partitioned MNIST dataset
+        dataset = get_peer_dataset(peer_id=peer.peer_id, strategy=active_strategy)
 
         # Create DataLoader from the peer's local partition
         train_loader = make_dataloader(dataset, batch_size=BATCH_SIZE)
@@ -106,6 +116,7 @@ def local_train() -> Dict[str, Any]:
         return {
             "status": "ok",
             "peer_id": PEER_ID,
+            "strategy": active_strategy,
             "message": "Local training completed",
             "local_epochs": LOCAL_EPOCHS,
             "history": history,
@@ -125,3 +136,21 @@ def receive_model(exchange: ModelExchangeRequest) -> Dict[str, Any]:
     peer = app.state.peer
     peer.load_state_dict(exchange.state_dict)
     return {"status": "ok", "peer_id": PEER_ID, "loaded": True}
+
+
+@app.post("/aggregate")
+def leader_aggregate(req: Optional[AggregateRequest] = None) -> Dict[str, Any]:
+    """Act as round leader: fetch peer models over swarmnet, average, and distribute."""
+    peer = app.state.peer
+    participants = (req.participants if req and req.participants else list(range(1, NUM_PARTIES + 1)))
+    try:
+        aggregated = run_aggregation_round(coordinator=peer, participants=participants)
+        return {
+            "status": "ok",
+            "leader_peer_id": PEER_ID,
+            "participants": participants,
+            "num_parameters": len(aggregated),
+        }
+    except Exception as e:
+        logger.error("Leader aggregation failed on peer %d: %s", PEER_ID, e)
+        raise HTTPException(status_code=500, detail=f"Leader aggregation failed: {e}")

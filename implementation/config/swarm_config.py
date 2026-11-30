@@ -17,7 +17,7 @@ COMMUNICATION_TIMEOUT_SECONDS = float(os.environ.get("COMMUNICATION_TIMEOUT_SECO
 # --- Dataset ---
 MNIST_ROOT = os.environ.get("MNIST_ROOT", "./data/mnist")
 NUM_PARTIES = int(os.environ.get("NUM_PARTIES", "6"))
-PARTITION_STRATEGY = os.environ.get("PARTITION_STRATEGY", "iid")  # "iid" or "non_iid"
+PARTITION_STRATEGY = os.environ.get("PARTITION_STRATEGY", "non_iid")  # "iid" or "non_iid"
 
 # --- Experiment tracking ---
 GLOBAL_EPOCH = 0
