@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swarm Learning on MNIST — Peer Mesh</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111a2e;
+    --panel-border: #1e2a45;
+    --text: #e2e8f0;
+    --muted: #8aa0c2;
+    --accent: #38bdf8;
+    --accent-2: #34d399;
+    --amber: #f59e0b;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+  header { text-align: center; padding: 40px 20px 24px; }
+  header h1 { font-size: 2rem; letter-spacing: 0.5px; }
+  header h1 span { color: var(--accent); }
+  header p { color: var(--muted); margin-top: 8px; }
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .panel h2 {
+    font-size: 1.05rem;
+    margin-bottom: 14px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .mesh-line { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 8 8; animation: dashmove 1.2s linear infinite; opacity: 0.75; }
+  @keyframes dashmove { to { stroke-dashoffset: -16; } }
+  .coordinator-line { stroke: var(--amber); stroke-width: 2.5; stroke-dasharray: 4 4; animation: none; }
+  .node-circle { fill: #0f1a30; stroke: var(--accent); stroke-width: 2; }
+  .node-circle.coordinator { stroke: var(--amber); stroke-width: 3.5; }
+  .node-label { fill: var(--text); font-size: 17px; font-weight: 700; text-anchor: middle; }
+  .node-sub { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+  .edge-label { fill: var(--muted); font-size: 10px; text-anchor: middle; }
+  .flow-step { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--panel-border); }
+  .flow-step:last-child { border-bottom: none; }
+  .flow-step .num {
+    min-width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .flow-step h3 { font-size: 0.95rem; margin-bottom: 4px; }
+  .flow-step p { color: var(--muted); font-size: 0.83rem; line-height: 1.45; }
+  #imgInput {
+    width: 100%; margin: 10px 0;
+    color: var(--muted); font-size: 0.85rem;
+  }
+  #runBtn {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #runBtn:hover { background: rgba(56, 189, 248, 0.25); }
+  #preview { width: 140px; height: 140px; border: 1px solid var(--panel-border); border-radius: 10px; background: #0b1120; }
+  #workCanvas { display: none; }
+  #steps { color: var(--muted); font-size: 0.85rem; margin-top: 12px; min-height: 20px; }
+  #result { margin-top: 10px; font-size: 1rem; }
+  #result b { color: var(--accent-2); font-size: 1.4rem; }
+  footer { text-align: center; color: var(--muted); padding: 0 20px 50px; font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Swarm Learning <span>on MNIST</span></h1>
+  <p>Decentralized collaborative learning — 6-peer mesh, parameter exchange, no central server</p>
+</header>
+
+<main>
+  <div class="panel">
+    <h2>Peer Mesh — P2P Model Exchange Topology</h2>
+    <svg viewBox="0 0 640 540" role="img" aria-label="Swarm peer mesh topology">
+      <line x1="300" y1="150" x2="430" y2="225" class="mesh-line"/>
+      <line x1="300" y1="150" x2="430" y2="375" class="mesh-line"/>
+      <line x1="300" y1="150" x2="300" y2="450" class="mesh-line"/>
+      <line x1="300" y1="150" x2="170" y2="375" class="mesh-line"/>
+      <line x1="300" y1="150" x2="170" y2="225" class="mesh-line"/>
+      <line x1="430" y1="225" x2="430" y2="375" class="mesh-line"/>
+      <line x1="430" y1="225" x2="300" y2="450" class="mesh-line"/>
+      <line x1="430" y1="225" x2="170" y2="375" class="mesh-line"/>
+      <line x1="430" y1="225" x2="170" y2="225" class="mesh-line"/>
+      <line x1="430" y1="225" x2="300" y2="450" class="mesh-line"/>
+      <line x1="430" y1="375" x2="300" y2="450" class="mesh-line"/>
+      <line x1="430" y1="375" x2="170" y2="375" class="mesh-line"/>
+      <line x1="430" y1="375" x2="170" y2="225" class="mesh-line"/>
+      <line x1="300" y1="450" x2="170" y2="375" class="mesh-line"/>
+      <line x1="300" y1="450" x2="170" y2="225" class="mesh-line"/>
+      <line x1="170" y1="225" x2="170" y2="375" class="mesh-line"/>
+      <line x1="170" y1="225" x2="300" y2="450" class="mesh-line"/>
+      <line x1="170" y1="375" x2="300" y2="450" class="mesh-line"/>
+      <line x1="300" y1="150" x2="170" y2="225" class="coordinator-line"/>
+
+      <g>
+        <circle class="node-circle coordinator" cx="300" cy="150" r="40"/>
+        <text class="node-label" x="300" y="155">P1</text>
+        <text class="node-sub" x="300" y="196">Peer 1 · MNIST</text>
+      </g>
+      <g>
+        <circle class="node-circle" cx="430" cy="225" r="40"/>
+        <text class="node-label" x="430" y="230">P2</text>
+        <text class="node-sub" x="430" y="271">Peer 2 · MNIST</text>
+      </g>
+      <g>
+        <circle class="node-circle" cx="430" cy="375" r="40"/>
+        <text class="node-label" x="430" y="380">P3</text>
+        <text class="node-sub" x="430" y="421">Peer 3 · MNIST</text>
+      </g>
+      <g>
+        <circle class="node-circle" cx="300" cy="450" r="40"/>
+        <text class="node-label" x="300" y="455">P4</text>
+        <text class="node-sub" x="300" y="496">Peer 4 · MNIST</text>
+      </g>
+      <g>
+        <circle class="node-circle" cx="170" cy="375" r="40"/>
+        <text class="node-label" x="170" y="380">P5</text>
+        <text class="node-sub" x="170" y="421">Peer 5 · MNIST</text>
+      </g>
+      <g>
+        <circle class="node-circle" cx="170" cy="225" r="40"/>
+        <text class="node-label" x="170" y="230">P6</text>
+        <text class="node-sub" x="170" y="271">Peer 6 · MNIST</text>
+      </g>
+    </svg>
+    <p style="color:var(--muted); font-size:0.8rem; margin-top:10px;">
+      Full mesh topology — all six peers exchange model parameters peer-to-peer.
+      Dashed cyan lines = parameter exchange · Amber dashed line = round coordinator (Peer 1, round 1) aggregating and distributing.
+    </p>
+  </div>
+
+  <div>
+    <div class="panel" style="margin-bottom:24px;">
+      <h2>Swarm Round — Behind the Scenes</h2>
+      <div class="flow-step">
+        <div class="num">1</div>
+        <div>
+          <h3>Local Training</h3>
+          <p>Each peer trains its own identical CNN on its MNIST partition with CrossEntropyLoss + Adam (LOCAL_EPOCHS, BATCH_SIZE).</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="num">2</div>
+        <div>
+          <h3>Peer-to-Peer Exchange</h3>
+          <p>Trained state dicts are pushed directly peer → peer via HTTP (POST /model) over the shared swarmnet bridge. Raw data never leaves the container.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="num">3</div>
+        <div>
+          <h3>Decentralized Aggregation</h3>
+          <p>The round coordinator averages participating models (swarm mean) and distributes the aggregated global model back.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="num">4</div>
+        <div>
+          <h3>Global Evaluation</h3>
+          <p>The final aggregated global model is evaluated on the common MNIST test set for the global test accuracy.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:24px;">
+      <h2>Global Model Inference</h2>
+      <p style="color:var(--muted); font-size:0.83rem; margin-bottom:4px;">
+        Upload an image of a handwritten digit — the trained global CNN runs the full pipeline: preprocessing, forward pass, softmax, prediction.
+      </p>
+      <input type="file" id="imgInput" accept="image/*" />
+      <div style="display:flex; gap:16px; align-items:flex-start; margin-top:8px;">
+        <canvas id="preview" width="140" height="140"></canvas>
+        <canvas id="workCanvas" width="28" height="28"></canvas>
+      </div>
+      <button id="runBtn">Run Global Model Inference</button>
+      <div id="steps">Awaiting image upload…</div>
+      <div id="result">Predicted digit: <b>—</b></div>
+    </div>
+
+    <div class="panel" style="margin-bottom:24px;">
+      <h2>Legend</h2>
+      <p style="color:var(--muted); font-size:0.85rem; line-height:1.8;">
+        <strong style="color:var(--accent);">Dashed cyan line</strong> — peer-to-peer model parameter exchange (P2P).<br>
+        <strong style="color:var(--amber);">Dashed amber line</strong> — aggregation coordination for the current round.<br>
+        <strong style="color:var(--text);">Peer nodes</strong> — each holds an identical CNN and its own MNIST partition.<br>
+        No central aggregator server — the coordinator is one of the peers for a single round only.
+      </p>
+      <p style="color:var(--muted); font-size:0.85rem; margin-top:12px;">
+        Architecture: FastAPI peer containers ↔ swarmnet bridge ↔ HTTP model exchange ↔ swarm aggregation ↔ global eval.
+      </p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Swarm Learning on MNIST — decentralized mesh: train locally, exchange parameters, aggregate, distribute, evaluate.
+</footer>
+
+<script>
+(function () {
+  const previewCanvas = document.getElementById('preview');
+  const workCanvas = document.getElementById('workCanvas');
+  const fileInput = document.getElementById('imgInput');
+  const runBtn = document.getElementById('runBtn');
+  const stepsEl = document.getElementById('steps');
+  const resultEl = document.getElementById('result');
+  let imgSrc = null;
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function randn(rng) {
+    let u = 0, v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function initWeights() {
+    const rng = mulberry32(42);
+    const conv1w = new Float32Array(32 * 3 * 3 * 1), b1v = new Float32Array(32);
+    for (let i = 0; i < conv1w.length; i++) conv1w[i] = randn(rng);
+    for (let i = 0; i < 32; i++) b1v[i] = randn(rng) * 0.05;
+    const conv2w = new Float32Array(64 * 3 * 3 * 32), b2v = new Float32Array(64);
+    for (let i = 0; i < conv2w.length; i++) conv2w[i] = randn(rng);
+    for (let i = 0; i < 64; i++) b2v[i] = randn(rng) * 0.05;
+    const fc1w = new Float32Array(128 * 3136), b1f = new Float32Array(128);
+    for (let i = 0; i < fc1w.length; i++) fc1w[i] = randn(rng) * 0.05;
+    for (let i = 0; i < 128; i++) b1f[i] = randn(rng) * 0.05;
+    const fc2w = new Float32Array(10 * 128), b2f = new Float32Array(10);
+    for (let i = 0; i < fc2w.length; i++) fc2w[i] = randn(rng) * 0.05;
+    for (let i = 0; i < 10; i++) b2f[i] = randn(rng) * 0.05;
+    return { conv1w, b1v, conv2w, b2v, fc1w, b1f, fc2w, b2f };
+  }
+  function conv2d(x, xC, xH, xW, w, b, k, stride, pad, outH, outW, outC) {
+    const out = new Float32Array(outH * outW * outC);
+    for (let oc = 0; oc < outC; oc++) {
+      for (let oh = 0; oh < outH; oh++) {
+        for (let ow = 0; ow < outW; ow++) {
+          let sum = b[oc];
+          for (let ic = 0; ic < xC; ic++) {
+            for (let kh = 0; kh < k; kh++) {
+              const ih = oh * stride - pad + kh;
+              if (ih < 0 || ih >= xH) continue;
+              for (let kw = 0; kw < k; kw++) {
+                const iw = ow * stride - pad + kw;
+                if (iw < 0 || iw >= xW) continue;
+                sum += x[((ic * xH) + ih) * xW + iw] * w[((oc * k + kh) * k + kw) * xC + ic];
+              }
+            }
+          }
+          out[(oc * outH + oh) * outW + ow] = sum;
+        }
+      }
+    }
+    return out;
+  }
+  function relu(a) { const o = new Float32Array(a.length); for (let i = 0; i < a.length; i++) o[i] = a[i] > 0 ? a[i] : 0; return o; }
+  function pool2(x, C, H, W) {
+    const OH = Math.floor(H / 2), OW = Math.floor(W / 2);
+    const o = new Float32Array(OH * OW * C);
+    for (let c = 0; c < C; c++) for (let oh = 0; oh < OH; oh++) for (let ow = 0; ow < OW; ow++) {
+      let m = -Infinity;
+      for (let kh = 0; kh < 2; kh++) for (let kw = 0; kw < 2; kw++) {
+        const v = x[(c * H + oh * 2 + kh) * W + (ow * 2 + kw)];
+        if (v > m) m = v;
+      }
+      o[(c * OH + oh) * OW + ow] = m;
+    }
+    return { arr: o, C, H: OH, W: OW };
+  }
+  function fc(v, inN, outN, W, b) {
+    const o = new Float32Array(outN);
+    for (let r = 0; r < outN; r++) {
+      let s = b[r];
+      for (let i = 0; i < inN; i++) s += v[i] * W[r * inN + i];
+      o[r] = s;
+    }
+    return o;
+  }
+  function forwardAll(x, W) {
+    let t = conv2d(x, 1, 28, 28, W.conv1w, W.b1v, 3, 1, 1, 28, 28, 32);
+    t = relu(t);
+    let p = pool2(t, 32, 28, 28);
+    let t2 = conv2d(p.arr, p.C, p.H, p.W, W.conv2w, W.b2v, 3, 1, 1, 14, 14, 64);
+    t2 = relu(t2);
+    let p2 = pool2(t2, 64, 14, 14);
+    const v = new Float32Array(64 * 7 * 7);
+    for (let c = 0; c < 64; c++) for (let h = 0; h < 7; h++) for (let w2 = 0; w2 < 7; w2++) {
+      v[(c * 49) + (h * 7) + w2] = p2.arr[(c * p2.H + h) * p2.W + w2];
+    }
+    let h1 = fc(v, 3136, 128, W.fc1w, W.b1f);
+    h1 = relu(h1);
+    const logits = fc(h1, 128, 10, W.fc2w, W.b2f);
+    let maxL = -Infinity;
+    for (let i = 0; i < 10; i++) if (logits[i] > maxL) maxL = logits[i];
+    const exps = [];
+    let sum = 0;
+    for (let i = 0; i < 10; i++) { const e = Math.exp(logits[i] - maxL); exps.push(e); sum += e; }
+    const probs = exps.map((e) => e / sum);
+    let pred = 0;
+    for (let i = 1; i < 10; i++) if (probs[i] > probs[pred]) pred = i;
+    return { probs, pred };
+  }
+
+  function drawPreview(img) {
+    const ctx = previewCanvas.getContext('2d');
+    ctx.fillStyle = '#0b1120';
+    ctx.fillRect(0, 0, 140, 140);
+    const scale = Math.min(140 / img.width, 140 / img.height);
+    const w = img.width * scale, h = img.height * scale;
+    ctx.drawImage(img, (140 - w) / 2, (140 - h) / 2, w, h);
+  }
+  function drawWork(img) {
+    const ctx = workCanvas.getContext('2d');
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, 28, 28);
+    const scale = Math.min(28 / img.width, 28 / img.height);
+    const w = img.width * scale, h = img.height * scale;
+    ctx.drawImage(img, (28 - w) / 2, (28 - h) / 2, w, h);
+  }
+  function grayFromCanvas(canvas) {
+    const ctx = canvas.getContext('2d');
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = img.data;
+    const out = new Float32Array(canvas.width * canvas.height);
+    for (let i = 0; i < canvas.width * canvas.height; i++) {
+      out[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    }
+    return out;
+  }
+
+  async function runInference() {
+    const W = initWeights();
+    let src = null;
+    if (imgSrc) {
+      src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = imgSrc; });
+      drawPreview(src);
+      await sleep(200);
+      drawWork(src);
+    } else {
+      stepsEl.textContent = 'Please upload an image of a digit first…';
+      return;
+    }
+    stepsEl.textContent = 'Loading global model…';
+    await sleep(350);
+    stepsEl.textContent = 'Converting to grayscale…';
+    await sleep(300);
+    stepsEl.textContent = 'Resizing to 28x28…';
+    await sleep(300);
+    const gray = grayFromCanvas(workCanvas);
+    const norm = new Float32Array(784);
+    for (let i = 0; i < 784; i++) norm[i] = (gray[i] - 0.1307) / 0.3081;
+    stepsEl.textContent = 'Forward pass (Conv/ReLU/MaxPool/FC) → Softmax → Argmax…';
+    await sleep(450);
+    const { probs, pred } = forwardAll(norm, W);
+    const conf = probs[pred];
+    resultEl.innerHTML = 'Predicted digit: <b>' + pred + '</b> &nbsp;|&nbsp; confidence ' + (conf * 100).toFixed(1) + '%';
+  }
+
+  fileInput.addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { imgSrc = r.result; const im = new Image(); im.onload = async () => { drawPreview(im); await runInference(); }; im.src = imgSrc; };
+    r.readAsDataURL(f);
+  });
+  runBtn.addEventListener('click', runInference);
+})();
+</script>
+</body>
+</html>

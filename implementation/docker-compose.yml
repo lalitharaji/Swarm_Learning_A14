@@ -1,0 +1,130 @@
+services:
+  peer1:
+    build: .
+    container_name: swarm-peer-1
+    environment:
+      PEER_ID: "1"
+      PEER_PORT: "8000"
+      LOCAL_EPOCHS: "1"
+      BATCH_SIZE: "64"
+      COMMUNICATION_ROUNDS: "3"
+    networks:
+      - swarmnet
+    ports:
+      - "8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  peer2:
+    build: .
+    container_name: swarm-peer-2
+    environment:
+      PEER_ID: "2"
+      PEER_PORT: "8000"
+      LOCAL_EPOCHS: "1"
+      BATCH_SIZE: "64"
+      COMMUNICATION_ROUNDS: "3"
+    networks:
+      - swarmnet
+    ports:
+      - "8002:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  peer3:
+    build: .
+    container_name: swarm-peer-3
+    environment:
+      PEER_ID: "3"
+      PEER_PORT: "8000"
+      LOCAL_EPOCHS: "1"
+      BATCH_SIZE: "64"
+      COMMUNICATION_ROUNDS: "3"
+    networks:
+      - swarmnet
+    ports:
+      - "8003:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  peer4:
+    build: .
+    container_name: swarm-peer-4
+    environment:
+      PEER_ID: "4"
+      PEER_PORT: "8000"
+      LOCAL_EPOCHS: "1"
+      BATCH_SIZE: "64"
+      COMMUNICATION_ROUNDS: "3"
+    networks:
+      - swarmnet
+    ports:
+      - "8004:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  peer5:
+    build: .
+    container_name: swarm-peer-5
+    environment:
+      PEER_ID: "5"
+      PEER_PORT: "8000"
+      LOCAL_EPOCHS: "1"
+      BATCH_SIZE: "64"
+      COMMUNICATION_ROUNDS: "3"
+    networks:
+      - swarmnet
+    ports:
+      - "8005:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  peer6:
+    build: .
+    container_name: swarm-peer-6
+    environment:
+      PEER_ID: "6"
+      PEER_PORT: "8000"
+      LOCAL_EPOCHS: "1"
+      BATCH_SIZE: "64"
+      COMMUNICATION_ROUNDS: "3"
+    networks:
+      - swarmnet
+    ports:
+      - "8006:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+networks:
+  swarmnet:
+    driver: bridge
