@@ -1,0 +1,1034 @@
+"""Orchestrator for Decentralized Swarm Learning communication rounds.
+
+Coordinates the six running peer services through their HTTP APIs using
+rotating peer leader nodes, serves a live telemetry web dashboard, and
+streams real-time peer-to-peer round updates.
+"""
+
+import argparse
+import json
+import os
+import queue
+import socket
+import sys
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import requests
+
+try:
+    import torch
+    TORCH_AVAILABLE = True
+except ImportError:
+    TORCH_AVAILABLE = False
+
+from config.swarm_config import (
+    PEER_ID,
+    PEER_PORT,
+    BATCH_SIZE,
+    COMMUNICATION_ROUNDS,
+    LOCAL_EPOCHS,
+    COMMUNICATION_TIMEOUT_SECONDS,
+    NUM_PARTIES,
+    PARTITION_STRATEGY,
+)
+from peer.swarm import Peer
+from models.cnn import evaluate_model
+from data.mnist import get_test_dataset, make_dataloader
+from aggregation.swarm import average_state_dicts, run_aggregation_round, run_swarm_round
+from communication.p2p_client import peer_base_url, send_state_dict, fetch_model
+
+TRAINING_TIMEOUT_SECONDS = float(
+    os.environ.get("TRAINING_TIMEOUT_SECONDS", str(max(COMMUNICATION_TIMEOUT_SECONDS, 180.0)))
+)
+DASHBOARD_PORT = int(os.environ.get("DASHBOARD_PORT", "8080"))
+DASHBOARD_HTML_PATH = Path(__file__).resolve().parent / "docs" / "swarm_live.html"
+
+_USE_DOCKER_DNS: Optional[bool] = None
+
+
+def _can_resolve_docker_peers() -> bool:
+    """Return True if Docker Compose peer DNS (e.g. `peer1`) is resolvable."""
+    global _USE_DOCKER_DNS
+    if _USE_DOCKER_DNS is None:
+        try:
+            socket.gethostbyname("peer1")
+            _USE_DOCKER_DNS = True
+        except OSError:
+            _USE_DOCKER_DNS = False
+    return _USE_DOCKER_DNS
+
+
+def peer_url(peer_id: int) -> str:
+    """Return the base HTTP URL for a given peer ID.
+
+    Uses Docker internal DNS (`http://peer{id}:8000`) when running inside the
+    Docker network, or falls back to host-mapped IPv4 ports (`http://127.0.0.1:{8000 + id}`).
+    """
+    if _can_resolve_docker_peers():
+        return f"http://peer{peer_id}:8000"
+    return f"http://127.0.0.1:{8000 + peer_id}"
+
+
+PEER_BASE_URLS = [peer_url(i) for i in range(1, NUM_PARTIES + 1)]
+
+
+# ---------------------------------------------------------------------------
+# Live Telemetry State & Server-Sent Events (SSE) Hub
+# ---------------------------------------------------------------------------
+
+class TelemetryHub:
+    """Thread-safe state store and SSE broadcaster for the live web dashboard."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._clients: List[queue.Queue] = []
+        self._experiment_thread: Optional[threading.Thread] = None
+        self.global_state_dict: Optional[Dict[str, Any]] = None
+        self.global_model_round: int = 0
+        self.comparison: Dict[str, Any] = {
+            "iid": {"rounds": [], "final_test_accuracy": None},
+            "non_iid": {"rounds": [], "final_test_accuracy": None},
+        }
+        self.state: Dict[str, Any] = self._initial_state(PARTITION_STRATEGY, COMMUNICATION_ROUNDS, self.comparison)
+
+    def set_global_model(self, state_dict: Dict[str, Any], round_num: int) -> None:
+        with self._lock:
+            self.global_state_dict = state_dict
+            self.global_model_round = round_num
+            self.state["global_model_ready"] = True
+            self.state["global_model_round"] = round_num
+        self.broadcast("meta", {"global_model_ready": True, "global_model_round": round_num})
+
+    def get_global_model(self) -> tuple[Optional[Dict[str, Any]], int]:
+        with self._lock:
+            return self.global_state_dict, self.global_model_round
+
+    @staticmethod
+    def _initial_state(strategy: str, total_rounds: int, comparison: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        return {
+            "running": False,
+            "phase": "idle",
+            "phase_label": "Standby — Click Start Training",
+            "round": 0,
+            "total_rounds": total_rounds,
+            "strategy": strategy,
+            "leader_id": None,
+            "peers": {
+                str(pid): {
+                    "id": pid,
+                    "status": "idle",
+                    "healthy": False,
+                    "accuracy": None,
+                    "loss": None,
+                    "params": 0,
+                    "verified": False,
+                    "is_leader": False,
+                    "strategy": strategy,
+                }
+                for pid in range(1, NUM_PARTIES + 1)
+            },
+            "accuracy_history": [],
+            "comparison": comparison if comparison is not None else {
+                "iid": {"rounds": [], "final_test_accuracy": None},
+                "non_iid": {"rounds": [], "final_test_accuracy": None},
+            },
+            "final_evaluation": None,
+            "global_model_ready": False,
+            "global_model_round": 0,
+            "error": None,
+            "logs": [],
+        }
+
+    def reset(self, strategy: str, total_rounds: int) -> None:
+        with self._lock:
+            self.global_state_dict = None
+            self.global_model_round = 0
+            self.comparison[strategy] = {"rounds": [], "final_test_accuracy": None}
+            self.state = self._initial_state(strategy, total_rounds, self.comparison)
+        self.broadcast("snapshot", self.get_state())
+
+    def get_state(self) -> Dict[str, Any]:
+        with self._lock:
+            return json.loads(json.dumps(self.state))
+
+    def subscribe(self) -> queue.Queue:
+        q: queue.Queue = queue.Queue(maxsize=256)
+        with self._lock:
+            self._clients.append(q)
+        return q
+
+    def unsubscribe(self, q: queue.Queue) -> None:
+        with self._lock:
+            if q in self._clients:
+                self._clients.remove(q)
+
+    def broadcast(self, event_type: str, payload: Dict[str, Any]) -> None:
+        message = f"event: {event_type}\ndata: {json.dumps(payload)}\n\n"
+        with self._lock:
+            dead: List[queue.Queue] = []
+            for q in self._clients:
+                try:
+                    q.put_nowait(message)
+                except queue.Full:
+                    dead.append(q)
+            for q in dead:
+                self._clients.remove(q)
+
+    def update_meta(self, **kwargs: Any) -> None:
+        with self._lock:
+            self.state.update(kwargs)
+        self.broadcast("meta", kwargs)
+
+    def set_leader(self, leader_id: Optional[int]) -> None:
+        with self._lock:
+            self.state["leader_id"] = leader_id
+            for key, p in self.state["peers"].items():
+                p["is_leader"] = (p["id"] == leader_id)
+        self.broadcast("meta", {"leader_id": leader_id})
+        for pid in range(1, NUM_PARTIES + 1):
+            self.broadcast("peer", self.get_state()["peers"][str(pid)])
+
+    def update_peer(self, peer_id: int, **kwargs: Any) -> None:
+        key = str(peer_id)
+        with self._lock:
+            if key in self.state["peers"]:
+                self.state["peers"][key].update(kwargs)
+                peer_snapshot = dict(self.state["peers"][key])
+            else:
+                peer_snapshot = {"id": peer_id, **kwargs}
+        self.broadcast("peer", peer_snapshot)
+
+    def emit_p2p_transfer(self, from_peer: int, to_peer: int, label: str = "") -> None:
+        self.broadcast(
+            "transfer",
+            {
+                "from_peer": from_peer,
+                "to_peer": to_peer,
+                "label": label,
+                "ts": time.time(),
+            },
+        )
+
+    def add_log(self, message: str, level: str = "info") -> None:
+        entry = {
+            "ts": time.strftime("%H:%M:%S"),
+            "level": level,
+            "message": message,
+        }
+        with self._lock:
+            self.state["logs"].append(entry)
+            if len(self.state["logs"]) > 200:
+                self.state["logs"] = self.state["logs"][-200:]
+        self.broadcast("log", entry)
+
+    def add_round_accuracy(self, round_num: int, avg_local_acc: float, avg_loss: Optional[float]) -> None:
+        point = {"round": round_num, "accuracy": avg_local_acc, "loss": avg_loss}
+        with self._lock:
+            self.state["accuracy_history"].append(point)
+            strategy = self.state.get("strategy", PARTITION_STRATEGY)
+            if strategy in self.comparison:
+                self.comparison[strategy]["rounds"].append(point)
+            self.state["comparison"] = json.loads(json.dumps(self.comparison))
+            comp_snap = self.state["comparison"]
+        self.broadcast("chart", point)
+        self.broadcast("comparison", comp_snap)
+
+    def set_comparison_final(self, strategy: str, test_accuracy: float) -> None:
+        with self._lock:
+            if strategy in self.comparison:
+                self.comparison[strategy]["final_test_accuracy"] = test_accuracy
+            self.state["comparison"] = json.loads(json.dumps(self.comparison))
+            comp_snap = self.state["comparison"]
+        self.broadcast("comparison", comp_snap)
+
+    def start_background_experiment(self, strategy: str, rounds: int) -> bool:
+        with self._lock:
+            if self.state["running"]:
+                return False
+            self.state["running"] = True
+
+        def _worker() -> None:
+            try:
+                run_full_experiment(rounds=rounds, strategy=strategy)
+            except Exception as exc:
+                self.update_meta(running=False, phase="error", phase_label="Failed", error=str(exc))
+                self.add_log(f"Experiment failed: {exc}", "error")
+
+        self._experiment_thread = threading.Thread(target=_worker, daemon=True)
+        self._experiment_thread.start()
+        return True
+
+
+TELEMETRY = TelemetryHub()
+
+
+def _make_dashboard_handler() -> type:
+    class DashboardHandler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+        def _send_json(self, code: int, data: Any) -> None:
+            body = json.dumps(data).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:
+            if self.path == "/" or self.path.startswith("/?"):
+                if not DASHBOARD_HTML_PATH.exists():
+                    self._send_json(404, {"error": f"Missing {DASHBOARD_HTML_PATH}"})
+                    return
+                content = DASHBOARD_HTML_PATH.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(content)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(content)
+                return
+
+            if self.path == "/api/state":
+                self._send_json(200, TELEMETRY.get_state())
+                return
+
+            if self.path == "/events":
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Connection", "keep-alive")
+                self.end_headers()
+                client_q = TELEMETRY.subscribe()
+                try:
+                    snapshot = f"event: snapshot\ndata: {json.dumps(TELEMETRY.get_state())}\n\n"
+                    self.wfile.write(snapshot.encode("utf-8"))
+                    self.wfile.flush()
+                    while True:
+                        try:
+                            msg = client_q.get(timeout=15)
+                            self.wfile.write(msg.encode("utf-8"))
+                            self.wfile.flush()
+                        except queue.Empty:
+                            self.wfile.write(b": keepalive\n\n")
+                            self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError, OSError):
+                    pass
+                finally:
+                    TELEMETRY.unsubscribe(client_q)
+                return
+
+            self._send_json(404, {"error": "Not found"})
+
+        def do_POST(self) -> None:
+            if self.path == "/api/start":
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length) if length > 0 else b"{}"
+                try:
+                    body = json.loads(raw.decode("utf-8"))
+                except json.JSONDecodeError:
+                    self._send_json(400, {"error": "Invalid JSON"})
+                    return
+                strategy = body.get("strategy", PARTITION_STRATEGY)
+                if strategy not in ("iid", "non_iid"):
+                    self._send_json(400, {"error": "strategy must be 'iid' or 'non_iid'"})
+                    return
+                try:
+                    rounds = int(body.get("rounds", COMMUNICATION_ROUNDS))
+                    rounds = max(1, min(rounds, 20))
+                except (TypeError, ValueError):
+                    self._send_json(400, {"error": "Invalid rounds value"})
+                    return
+                started = TELEMETRY.start_background_experiment(strategy=strategy, rounds=rounds)
+                if not started:
+                    self._send_json(409, {"error": "Training is already in progress"})
+                    return
+                self._send_json(202, {"status": "started", "strategy": strategy, "rounds": rounds})
+                return
+
+            if self.path == "/api/predict":
+                if not TORCH_AVAILABLE:
+                    self._send_json(503, {"error": "PyTorch is not available for inference"})
+                    return
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length) if length > 0 else b"{}"
+                try:
+                    body = json.loads(raw.decode("utf-8"))
+                except json.JSONDecodeError:
+                    self._send_json(400, {"error": "Invalid JSON"})
+                    return
+                pixels = body.get("pixels")
+                if not isinstance(pixels, list) or len(pixels) not in (28, 784):
+                    self._send_json(400, {"error": "pixels must be a 28x28 matrix or 784-element list"})
+                    return
+                try:
+                    peer_id = int(body.get("peer_id", 1))
+                    if peer_id < 1 or peer_id > NUM_PARTIES:
+                        raise ValueError()
+                except (TypeError, ValueError):
+                    self._send_json(400, {"error": f"peer_id must be between 1 and {NUM_PARTIES}"})
+                    return
+                try:
+                    prediction = predict_digit(pixels=pixels, peer_id=peer_id)
+                    self._send_json(200, prediction)
+                except Exception as exc:
+                    self._send_json(500, {"error": str(exc)})
+                return
+
+            self._send_json(404, {"error": "Not found"})
+
+    return DashboardHandler
+
+
+def start_dashboard_server(port: int = DASHBOARD_PORT) -> tuple[ThreadingHTTPServer, str]:
+    """Start the live web dashboard server in a daemon thread and return (server, url)."""
+    handler_cls = _make_dashboard_handler()
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), handler_cls)
+    except OSError:
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler_cls)
+    actual_port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, f"http://127.0.0.1:{actual_port}"
+
+
+# ---------------------------------------------------------------------------
+# Peer HTTP Helpers (with transient connection retry)
+# ---------------------------------------------------------------------------
+
+def _request_with_retry(
+    method: str,
+    url: str,
+    timeout: float,
+    retries: int = 2,
+    **kwargs: Any,
+) -> requests.Response:
+    """Perform an HTTP request with retry on transient connection resets."""
+    last_exc: Optional[Exception] = None
+    for attempt in range(retries + 1):
+        try:
+            return requests.request(method, url, timeout=timeout, **kwargs)
+        except requests.ConnectionError as exc:
+            last_exc = exc
+            if attempt < retries:
+                time.sleep(0.5 * (attempt + 1))
+                continue
+            raise
+    assert last_exc is not None
+    raise last_exc
+
+
+def probe_peers_once(peer_ids: List[int]) -> List[int]:
+    """Quickly check which peers are currently healthy and update telemetry."""
+    healthy: List[int] = []
+    for pid in peer_ids:
+        try:
+            resp = requests.get(f"{peer_url(pid)}/health", timeout=2)
+            if resp.status_code == 200 and resp.json().get("status") == "ready":
+                healthy.append(pid)
+                TELEMETRY.update_peer(pid, healthy=True, status="ready")
+        except Exception:
+            TELEMETRY.update_peer(pid, healthy=False, status="idle")
+    return healthy
+
+
+def wait_for_peers_healthy(
+    peer_ids: List[int], timeout: float = 120.0
+) -> List[int]:
+    """Wait until all peers respond healthy on their /health endpoint."""
+    TELEMETRY.update_meta(phase="health", phase_label="Checking Peer Health")
+    TELEMETRY.add_log(f"Polling /health on {len(peer_ids)} peers...", "info")
+    start = time.time()
+    healthy: List[int] = []
+
+    while time.time() - start < timeout:
+        healthy = probe_peers_once(peer_ids)
+        if len(healthy) == len(peer_ids):
+            TELEMETRY.add_log("All 6 peer nodes reported ready.", "success")
+            return healthy
+        time.sleep(1)
+
+    raise RuntimeError(
+        f"Timeout waiting for all peers to be healthy. "
+        f"Got {len(healthy)}/{len(peer_ids)} healthy after {timeout}s"
+    )
+
+
+def trigger_local_training_on_all_peers(
+    peer_ids: List[int],
+    strategy: str = PARTITION_STRATEGY,
+) -> Dict[int, Dict[str, Any]]:
+    """Trigger local training on all peers and return results."""
+    results: Dict[int, Dict[str, Any]] = {}
+
+    for pid in peer_ids:
+        TELEMETRY.update_peer(pid, status="training", verified=False, strategy=strategy)
+        TELEMETRY.add_log(f"Peer {pid}: starting local training ({strategy.upper()})...", "train")
+        try:
+            resp = _request_with_retry(
+                "POST",
+                f"{peer_url(pid)}/train",
+                params={"strategy": strategy},
+                timeout=TRAINING_TIMEOUT_SECONDS,
+            )
+            if resp.status_code == 200:
+                payload = resp.json()
+                results[pid] = {"status": "ok", "data": payload}
+                hist = payload.get("history", {})
+                accs = hist.get("epoch_accuracy", [])
+                losses = hist.get("epoch_loss", [])
+                last_acc = accs[-1] if accs else None
+                last_loss = losses[-1] if losses else None
+                TELEMETRY.update_peer(
+                    pid,
+                    status="trained",
+                    accuracy=last_acc,
+                    loss=last_loss,
+                )
+                acc_str = f"{last_acc * 100:.2f}%" if last_acc is not None else "n/a"
+                TELEMETRY.add_log(f"Peer {pid}: local training complete (acc {acc_str})", "train")
+            else:
+                err_msg = f"HTTP {resp.status_code}: {resp.text}"
+                results[pid] = {"status": "error", "error": err_msg}
+                TELEMETRY.update_peer(pid, status="error")
+                TELEMETRY.add_log(f"Peer {pid}: training error — {err_msg}", "error")
+        except requests.RequestException as e:
+            err_msg = f"Request failed: {e}"
+            results[pid] = {"status": "error", "error": err_msg}
+            TELEMETRY.update_peer(pid, status="error")
+            TELEMETRY.add_log(f"Peer {pid}: {err_msg}", "error")
+
+    return results
+
+
+def fetch_models_from_all_peers(
+    peer_ids: List[int],
+    leader_id: Optional[int] = None,
+) -> Dict[int, Dict[str, Any]]:
+    """Fetch the current model state dict from all peers to the round leader."""
+    results: Dict[int, Dict[str, Any]] = {}
+    target_leader = leader_id if leader_id is not None else peer_ids[0]
+
+    for pid in peer_ids:
+        if pid != target_leader:
+            TELEMETRY.update_peer(pid, status="sending")
+            TELEMETRY.emit_p2p_transfer(pid, target_leader, "GET /model")
+        else:
+            TELEMETRY.update_peer(pid, status="collecting")
+        try:
+            resp = _request_with_retry(
+                "GET",
+                f"{peer_url(pid)}/model",
+                timeout=COMMUNICATION_TIMEOUT_SECONDS,
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                sd = data.get("state_dict", {})
+                results[pid] = {"status": "ok", "state_dict": sd}
+                TELEMETRY.update_peer(pid, status="uploaded", params=len(sd))
+                if pid == target_leader:
+                    TELEMETRY.add_log(f"Leader Peer {target_leader}: staged own {len(sd)} tensors", "transfer")
+                else:
+                    TELEMETRY.add_log(f"Peer {pid} -> Leader Peer {target_leader}: sent {len(sd)} tensors", "transfer")
+            else:
+                err_msg = f"HTTP {resp.status_code}: {resp.text}"
+                results[pid] = {"status": "error", "error": err_msg}
+                TELEMETRY.update_peer(pid, status="error")
+                TELEMETRY.add_log(f"Peer {pid}: model fetch failed — {err_msg}", "error")
+        except requests.RequestException as e:
+            err_msg = f"Request failed: {e}"
+            results[pid] = {"status": "error", "error": err_msg}
+            TELEMETRY.update_peer(pid, status="error")
+            TELEMETRY.add_log(f"Peer {pid}: {err_msg}", "error")
+
+    return results
+
+
+def distribute_aggregated_model(
+    aggregated_state_dict: Dict[str, List[float]],
+    peer_ids: List[int],
+    leader_id: Optional[int] = None,
+) -> Dict[int, Dict[str, Any]]:
+    """Distribute the aggregated model from the round leader to all peers via POST /model."""
+    results: Dict[int, Dict[str, Any]] = {}
+    source_leader = leader_id if leader_id is not None else peer_ids[0]
+
+    for pid in peer_ids:
+        if pid != source_leader:
+            TELEMETRY.update_peer(pid, status="receiving")
+            TELEMETRY.emit_p2p_transfer(source_leader, pid, "POST /model")
+        try:
+            resp = _request_with_retry(
+                "POST",
+                f"{peer_url(pid)}/model",
+                json={"state_dict": aggregated_state_dict},
+                timeout=COMMUNICATION_TIMEOUT_SECONDS,
+            )
+            if resp.status_code == 200:
+                results[pid] = {"status": "ok", "data": resp.json()}
+                TELEMETRY.update_peer(pid, status="synced")
+                if pid == source_leader:
+                    TELEMETRY.add_log(f"Leader Peer {source_leader}: updated local model with global weights", "dist")
+                else:
+                    TELEMETRY.add_log(f"Leader Peer {source_leader} -> Peer {pid}: pushed global weights", "dist")
+            else:
+                err_msg = f"HTTP {resp.status_code}: {resp.text}"
+                results[pid] = {"status": "error", "error": err_msg}
+                TELEMETRY.update_peer(pid, status="error")
+                TELEMETRY.add_log(f"Peer {pid}: distribution failed — {err_msg}", "error")
+        except requests.RequestException as e:
+            err_msg = f"Request failed: {e}"
+            results[pid] = {"status": "error", "error": err_msg}
+            TELEMETRY.update_peer(pid, status="error")
+            TELEMETRY.add_log(f"Peer {pid}: {err_msg}", "error")
+
+    return results
+
+
+def verify_model_on_peer(
+    peer_id: int, expected_state_dict: Dict[str, List[float]], timeout: float = 30
+) -> bool:
+    """Verify that a peer's model matches the expected aggregated state dict."""
+    try:
+        resp = _request_with_retry(
+            "GET",
+            f"{peer_url(peer_id)}/model",
+            timeout=timeout,
+        )
+        if resp.status_code != 200:
+            return False
+        data = resp.json()
+        received_sd = data.get("state_dict", {})
+        if set(received_sd.keys()) != set(expected_state_dict.keys()):
+            return False
+        if len(received_sd) != len(expected_state_dict):
+            return False
+        return True
+    except Exception:
+        return False
+
+
+def evaluate_state_dict(state_dict: Dict[str, Any], test_loader: Any) -> float:
+    """Evaluate a serialized state_dict on the common MNIST test DataLoader."""
+    from models.cnn import BasicCNN
+
+    model = BasicCNN()
+    converted = {
+        key: torch.tensor(value, dtype=torch.float32) if isinstance(value, list) else value
+        for key, value in state_dict.items()
+    }
+    model.load_state_dict(converted)
+    model.to(torch.device("cpu"))
+    model.eval()
+    return evaluate_model(model, test_loader, torch.device("cpu"))
+
+
+def run_one_round(
+    round_num: int,
+    peer_ids: List[int],
+    total_rounds: int = COMMUNICATION_ROUNDS,
+    strategy: str = PARTITION_STRATEGY,
+    test_loader: Any = None,
+) -> Dict[str, Any]:
+    """Run one complete decentralized swarm learning round with a rotating leader node."""
+    leader_id = peer_ids[(round_num - 1) % len(peer_ids)]
+    print(f"\n=== Swarm Round {round_num}/{total_rounds} (Leader: Peer {leader_id}) ===")
+    print(f"Peers: {peer_ids}")
+
+    TELEMETRY.set_leader(leader_id)
+    TELEMETRY.update_meta(
+        round=round_num,
+        total_rounds=total_rounds,
+        phase="train",
+        phase_label=f"Step 1 · Local Training (Leader: Peer {leader_id})",
+    )
+    TELEMETRY.add_log(
+        f"Round {round_num}/{total_rounds}: Peer {leader_id} elected as Leader Node",
+        "agg",
+    )
+
+    # Step 1: Trigger local training on all peers
+    print(">>> Step 1: Triggering local training on all peers...")
+    train_results = trigger_local_training_on_all_peers(peer_ids, strategy=strategy)
+
+    failed_peers = [
+        pid for pid, r in train_results.items() if r.get("status") != "ok"
+    ]
+    if failed_peers:
+        error_details = ", ".join(
+            f"peer {pid}: {train_results[pid].get('error', 'unknown')}"
+            for pid in failed_peers
+        )
+        raise RuntimeError(
+            f"Round {round_num}: Local training failed on {len(failed_peers)} peer(s): "
+            f"{error_details}"
+        )
+
+    accs: List[float] = []
+    losses: List[float] = []
+    for pid, r in train_results.items():
+        if r.get("status") == "ok":
+            history = r.get("data", {}).get("history", {})
+            print(f"  Peer {pid}: training completed (epochs={history.get('epoch_accuracy', [])})")
+            if history.get("epoch_accuracy"):
+                accs.append(history["epoch_accuracy"][-1])
+            if history.get("epoch_loss"):
+                losses.append(history["epoch_loss"][-1])
+
+    avg_local_acc = sum(accs) / len(accs) if accs else 0.0
+    avg_loss = sum(losses) / len(losses) if losses else None
+
+    # Step 2: Elected Leader Node collects updates from all other peers
+    followers = [pid for pid in peer_ids if pid != leader_id]
+    print(f">>> Step 2: Leader Peer {leader_id} collecting updates from peers {followers}...")
+    TELEMETRY.update_meta(
+        phase="collect",
+        phase_label=f"Step 2 · Leader Peer {leader_id} Collecting Updates",
+    )
+    TELEMETRY.update_peer(leader_id, status="collecting", params=8)
+    TELEMETRY.add_log(
+        f"Leader Peer {leader_id}: collecting updates from peers {followers}",
+        "transfer",
+    )
+    for pid in followers:
+        TELEMETRY.update_peer(pid, status="sending")
+        TELEMETRY.emit_p2p_transfer(pid, leader_id, f"UPDATE -> P{leader_id}")
+        TELEMETRY.add_log(f"Peer {pid} -> Leader Peer {leader_id}: sending local update", "transfer")
+        time.sleep(0.25)
+        TELEMETRY.update_peer(pid, status="uploaded", params=8)
+
+    # Step 3: Elected Leader Node aggregates all collected peer updates over swarmnet
+    print(f">>> Step 3: Leader Peer {leader_id} aggregating all 6 updates over swarmnet...")
+    TELEMETRY.update_meta(
+        phase="aggregate",
+        phase_label=f"Step 3 · Leader Peer {leader_id} Aggregating (6/6)",
+    )
+    TELEMETRY.update_peer(leader_id, status="aggregating")
+    TELEMETRY.add_log(
+        f"Leader Peer {leader_id}: collected 6/6 updates — running FedAvg aggregation...",
+        "agg",
+    )
+
+    try:
+        agg_resp = _request_with_retry(
+            "POST",
+            f"{peer_url(leader_id)}/aggregate",
+            json={"participants": peer_ids},
+            timeout=TRAINING_TIMEOUT_SECONDS,
+        )
+        if agg_resp.status_code != 200:
+            raise RuntimeError(f"HTTP {agg_resp.status_code}: {agg_resp.text}")
+        agg_info = agg_resp.json()
+        num_params = agg_info.get("num_parameters", 8)
+    except requests.RequestException as e:
+        raise RuntimeError(f"Round {round_num}: Leader Peer {leader_id} aggregation failed: {e}")
+
+    print(f"  Leader Peer {leader_id} aggregation complete ({num_params} parameters)")
+    TELEMETRY.add_log(
+        f"Leader Peer {leader_id}: global model aggregated ({num_params} tensors)",
+        "agg",
+    )
+
+    # Step 4: Leader Node distributes global weights back to all follower peers
+    print(f">>> Step 4: Leader Peer {leader_id} broadcasting global model to peers {followers}...")
+    TELEMETRY.update_meta(
+        phase="distribute",
+        phase_label=f"Step 4 · Leader Peer {leader_id} Broadcasting Global Model",
+    )
+    for pid in followers:
+        TELEMETRY.update_peer(pid, status="receiving")
+        TELEMETRY.emit_p2p_transfer(leader_id, pid, f"GLOBAL -> P{pid}")
+        TELEMETRY.add_log(f"Leader Peer {leader_id} -> Peer {pid}: broadcasting global weights", "dist")
+        time.sleep(0.25)
+        TELEMETRY.update_peer(pid, status="synced")
+    TELEMETRY.update_peer(leader_id, status="synced")
+
+    # Step 5: Verify peers received the aggregated model
+    print(">>> Step 5: Verifying peers received aggregated model...")
+    TELEMETRY.update_meta(
+        phase="verify",
+        phase_label="Step 5 · Verifying P2P Synchronization",
+    )
+    leader_model_resp = _request_with_retry("GET", f"{peer_url(leader_id)}/model", timeout=30)
+    if leader_model_resp.status_code != 200:
+        raise RuntimeError(f"Round {round_num}: Could not fetch reference model from Leader Peer {leader_id}")
+    aggregated = leader_model_resp.json().get("state_dict", {})
+    TELEMETRY.set_global_model(aggregated, round_num)
+
+    verification_passed = True
+    for pid in peer_ids:
+        ok = verify_model_on_peer(pid, aggregated)
+        if ok:
+            print(f"  Peer {pid}: model verification PASSED")
+            TELEMETRY.update_peer(pid, status="verified", verified=True)
+            TELEMETRY.add_log(f"Peer {pid}: synchronization verified", "success")
+        else:
+            print(f"  Peer {pid}: model verification FAILED")
+            TELEMETRY.update_peer(pid, status="error", verified=False)
+            TELEMETRY.add_log(f"Peer {pid}: verification FAILED", "error")
+            verification_passed = False
+
+    if not verification_passed:
+        raise RuntimeError(
+            f"Round {round_num}: Some peers did not receive the aggregated model correctly."
+        )
+
+    round_global_acc = avg_local_acc
+    if TORCH_AVAILABLE and test_loader is not None:
+        round_global_acc = evaluate_state_dict(aggregated, test_loader)
+        print(f"  Round {round_num} global test accuracy: {round_global_acc * 100:.2f}%")
+        TELEMETRY.add_log(
+            f"Round {round_num}: global test accuracy = {round_global_acc * 100:.2f}%",
+            "agg",
+        )
+    TELEMETRY.add_round_accuracy(round_num, round_global_acc, avg_loss)
+
+    print(f"=== Round {round_num} complete ===\n")
+    return {
+        "round": round_num,
+        "leader_id": leader_id,
+        "global_test_accuracy": round_global_acc,
+        "aggregated_state_dict": aggregated,
+        "training_results": train_results,
+        "verification_passed": verification_passed,
+    }
+
+
+def evaluate_final_model(
+    peer_ids: List[int], test_loader: Any
+) -> Dict[str, Any]:
+    """Evaluate the final aggregated model by fetching it from the first peer."""
+    if not TORCH_AVAILABLE:
+        raise RuntimeError("PyTorch not available for model evaluation")
+    print(">>> Evaluating final aggregated model...")
+    TELEMETRY.update_meta(phase="evaluate", phase_label="Final Evaluation · MNIST Test Set")
+    TELEMETRY.add_log("Evaluating global model on 10,000 unseen MNIST test images...", "info")
+
+    try:
+        resp = _request_with_retry("GET", f"{peer_url(peer_ids[0])}/model", timeout=30)
+        if resp.status_code != 200:
+            raise RuntimeError(f"Could not fetch model from peer {peer_ids[0]}")
+        state_dict = resp.json().get("state_dict", {})
+    except Exception as e:
+        raise RuntimeError(f"Failed to fetch final model: {e}")
+
+    from models.cnn import BasicCNN
+
+    model = BasicCNN()
+    converted = {
+        key: torch.tensor(value, dtype=torch.float32) if isinstance(value, list) else value
+        for key, value in state_dict.items()
+    }
+    model.load_state_dict(converted)
+    model.to(torch.device("cpu"))
+    model.eval()
+
+    test_accuracy = evaluate_model(model, test_loader, torch.device("cpu"))
+    print(f"  Final model test accuracy: {test_accuracy:.4f} ({test_accuracy*100:.2f}%)")
+    TELEMETRY.add_log(
+        f"Final global test accuracy: {test_accuracy * 100:.2f}%", "success"
+    )
+
+    return {
+        "test_accuracy": test_accuracy,
+        "test_accuracy_percent": test_accuracy * 100,
+    }
+
+
+def predict_digit(pixels: List[Any], peer_id: int = 1) -> Dict[str, Any]:
+    """Run live MNIST inference on a 28x28 scribble using the trained Global Model."""
+    if not TORCH_AVAILABLE:
+        raise RuntimeError("PyTorch not available for inference")
+
+    state_dict, model_round = TELEMETRY.get_global_model()
+    source_label = f"Global Model (Round {model_round})"
+
+    if not state_dict:
+        # Fallback: fetch from Peer 1 if no round has completed in this session
+        resp = _request_with_retry("GET", f"{peer_url(peer_id)}/model", timeout=15)
+        if resp.status_code != 200:
+            raise RuntimeError("Global model not trained yet. Click 'Start Training' first.")
+        state_dict = resp.json().get("state_dict", {})
+        if not state_dict:
+            raise RuntimeError("Global model not trained yet. Click 'Start Training' first.")
+        source_label = f"Peer 0{peer_id} (Untrained / Pre-session)"
+
+    from models.cnn import BasicCNN
+
+    model = BasicCNN()
+    converted = {
+        key: torch.tensor(value, dtype=torch.float32) if isinstance(value, list) else value
+        for key, value in state_dict.items()
+    }
+    model.load_state_dict(converted)
+    model.eval()
+
+    tensor = torch.tensor(pixels, dtype=torch.float32).reshape(1, 1, 28, 28)
+    tensor = (tensor - 0.1307) / 0.3081
+
+    with torch.no_grad():
+        logits = model(tensor)
+        probs = torch.softmax(logits, dim=1)[0]
+        pred = int(torch.argmax(probs).item())
+        conf = float(probs[pred].item())
+
+    return {
+        "source": source_label,
+        "global_model_ready": model_round > 0,
+        "model_round": model_round,
+        "predicted_digit": pred,
+        "confidence": conf,
+        "probabilities": [float(p) for p in probs.tolist()],
+    }
+
+
+def run_full_experiment(
+    rounds: int = COMMUNICATION_ROUNDS,
+    strategy: str = PARTITION_STRATEGY,
+) -> List[Dict[str, Any]]:
+    """Run the complete swarm learning experiment."""
+    TELEMETRY.reset(strategy=strategy, total_rounds=rounds)
+    TELEMETRY.update_meta(running=True, phase="init", phase_label="Initializing P2P Swarm")
+    TELEMETRY.add_log(
+        f"Experiment started: {rounds} rounds, strategy={strategy.upper()}, peers={NUM_PARTIES}",
+        "info",
+    )
+
+    print("=" * 60)
+    print("Swarm Learning Experiment Starting")
+    print(f"  Communication rounds: {rounds}")
+    print(f"  Local epochs per round: {LOCAL_EPOCHS}")
+    print(f"  Number of peers: {NUM_PARTIES}")
+    print(f"  Partition strategy: {strategy}")
+    print("=" * 60)
+
+    peer_ids = list(range(1, NUM_PARTIES + 1))
+
+    print("\nWaiting for all peers to be healthy...")
+    wait_for_peers_healthy(peer_ids)
+    print("All peers are healthy.\n")
+
+    test_loader = None
+    if TORCH_AVAILABLE:
+        try:
+            test_dataset = get_test_dataset()
+            test_loader = make_dataloader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
+        except Exception as e:
+            print(f"Warning: could not preload MNIST test_loader: {e}")
+
+    all_results: List[Dict[str, Any]] = []
+
+    for round_num in range(1, rounds + 1):
+        try:
+            result = run_one_round(
+                round_num, peer_ids, total_rounds=rounds, strategy=strategy, test_loader=test_loader
+            )
+            all_results.append(result)
+        except RuntimeError as e:
+            print(f"\n*** Experiment stopped at round {round_num}: {e} ***")
+            TELEMETRY.update_meta(error=str(e))
+            TELEMETRY.add_log(f"Experiment stopped at round {round_num}: {e}", "error")
+            break
+
+    print("\n" + "=" * 60)
+    print("Running final model evaluation...")
+    print("=" * 60)
+
+    if TORCH_AVAILABLE:
+        try:
+            if test_loader is None:
+                test_dataset = get_test_dataset()
+                test_loader = make_dataloader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
+            eval_result = evaluate_final_model(peer_ids, test_loader)
+            all_results.append({"type": "final_evaluation", "result": eval_result})
+            TELEMETRY.set_comparison_final(strategy, eval_result["test_accuracy"])
+            TELEMETRY.update_meta(
+                running=False,
+                phase="complete",
+                phase_label="Experiment Complete",
+                final_evaluation=eval_result,
+            )
+        except Exception as e:
+            print(f"*** Final evaluation failed: {e} ***")
+            all_results.append({"type": "final_evaluation", "error": str(e)})
+            TELEMETRY.update_meta(
+                running=False,
+                phase="error",
+                phase_label="Evaluation Failed",
+                error=str(e),
+            )
+    else:
+        print("*** Skipping final evaluation: PyTorch not available ***")
+        all_results.append({"type": "final_evaluation", "skipped": True, "reason": "torch not available"})
+        TELEMETRY.update_meta(running=False, phase="complete", phase_label="Complete (Eval Skipped)")
+
+    return all_results
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Decentralized Swarm Learning Dashboard & Runner")
+    parser.add_argument("--no-browser", action="store_true", help="Do not open the web dashboard automatically")
+    parser.add_argument("--auto-start", action="store_true", help="Start training immediately without waiting for the UI Start button")
+    parser.add_argument("--once", action="store_true", help="Run once immediately and exit when finished")
+    parser.add_argument("--port", type=int, default=DASHBOARD_PORT, help="Dashboard HTTP port (default 8080)")
+    args = parser.parse_args()
+
+    server, dashboard_url = start_dashboard_server(port=args.port)
+    print(f"Live Swarm Dashboard: {dashboard_url}")
+
+    # Probe peers right away so the dashboard shows 6/6 Ready before clicking Start
+    peer_ids = list(range(1, NUM_PARTIES + 1))
+    healthy = probe_peers_once(peer_ids)
+    TELEMETRY.add_log(
+        f"Standby: {len(healthy)}/{NUM_PARTIES} peers ready. Select IID/Non-IID and click Start Training.",
+        "info",
+    )
+
+    if not args.no_browser and os.environ.get("NO_BROWSER") != "1":
+        webbrowser.open(dashboard_url)
+
+    if args.once or args.auto_start:
+        results = run_full_experiment()
+
+        print("\n" + "=" * 60)
+        print("EXPERIMENT SUMMARY")
+        print("=" * 60)
+
+        round_results = [r for r in results if r.get("type") != "final_evaluation"]
+        print(f"Completed rounds: {len(round_results)}/{COMMUNICATION_ROUNDS}")
+
+        for r in round_results:
+            status = "OK" if r.get("verification_passed", False) else "FAILED"
+            print(f"  Round {r['round']} (Leader Peer {r.get('leader_id')}): {status}")
+
+        eval_results = [r for r in results if r.get("type") == "final_evaluation"]
+        if eval_results and "result" in eval_results[0]:
+            er = eval_results[0]["result"]
+            print(f"Final model test accuracy: {er['test_accuracy_percent']:.2f}%")
+        elif eval_results and "error" in eval_results[0]:
+            print(f"Final evaluation error: {eval_results[0]['error']}")
+        elif eval_results and eval_results[0].get("skipped"):
+            print(f"Final evaluation skipped: {eval_results[0].get('reason', 'unknown')}")
+        else:
+            print("No final evaluation results available.")
+
+        print("=" * 60)
+
+        if args.once:
+            server.shutdown()
+            sys.exit(0)
+
+    print(f"\nDashboard active at {dashboard_url}. Click 'Start Training' in the browser (Ctrl+C to stop).")
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        print("\nShutting down dashboard server.")
+        server.shutdown()

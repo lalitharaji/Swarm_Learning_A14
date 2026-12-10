@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Swarm Learning — Decentralized P2P Telemetry</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #dce4f0;
+    --border-strong: #c5d1e3;
+    --text: #0f172a;
+    --muted: #52637a;
+    --cobalt: #2563eb;
+    --cobalt-soft: rgba(37, 99, 235, 0.10);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.12);
+    --emerald: #059669;
+    --emerald-soft: rgba(5, 150, 105, 0.11);
+    --indigo: #4f46e5;
+    --indigo-soft: rgba(79, 70, 229, 0.11);
+    --crimson: #dc2626;
+    --crimson-soft: rgba(220, 38, 38, 0.11);
+    --mono: 'Cascadia Code', 'JetBrains Mono', 'Consolas', monospace;
+    --sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── TOP HEADER BAR ── */
+  header {
+    height: 58px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: var(--cobalt-soft);
+    border: 1px solid rgba(37, 99, 235, 0.30);
+    display: grid;
+    place-items: center;
+  }
+  .brand-mark svg { width: 16px; height: 16px; stroke: var(--cobalt); fill: none; stroke-width: 1.9; }
+  .brand-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--text);
+  }
+  .brand-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .conn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.69rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .conn-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .conn-pill.live { color: var(--emerald); background: var(--emerald-soft); border-color: rgba(5,150,105,0.3); }
+  .conn-pill.live .conn-dot { background: var(--emerald); animation: pulseDot 1.8s infinite; }
+  .conn-pill.offline { color: var(--amber); background: var(--amber-soft); border-color: rgba(217,119,6,0.3); }
+  .conn-pill.offline .conn-dot { background: var(--amber); }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  /* ── CONTROLS ── */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .segmented {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px;
+  }
+  .seg-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    letter-spacing: 0.04em;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active {
+    background: var(--cobalt);
+    color: #ffffff;
+  }
+
+  select.ctrl-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    padding: 6px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  select.ctrl-select:focus { outline: none; border-color: var(--cobalt); }
+
+  .run-btn {
+    background: var(--emerald);
+    color: #ffffff;
+    border: 1px solid #047857;
+    border-radius: 7px;
+    padding: 7px 18px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .run-btn:hover:not(:disabled) { background: #047857; }
+  .run-btn:active:not(:disabled) { transform: translateY(1px); }
+  .run-btn:disabled { opacity: 0.5; cursor: not-allowed; background: var(--cobalt); border-color: var(--cobalt); }
+
+  /* ── PIPELINE STEPPER BAR ── */
+  .pipeline-bar {
+    min-height: 42px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .steps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .step-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-family: var(--mono);
+    font-size: 0.69rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+  .step-item .idx { opacity: 0.65; font-size: 0.65rem; }
+  .step-item.active {
+    color: var(--cobalt);
+    background: var(--cobalt-soft);
+    border-color: rgba(37,99,235,0.3);
+  }
+  .step-item.active[data-phase="train"] {
+    color: var(--amber);
+    background: var(--amber-soft);
+    border-color: rgba(217,119,6,0.35);
+  }
+  .step-item.active[data-phase="aggregate"],
+  .step-item.active[data-phase="verify"] {
+    color: var(--emerald);
+    background: var(--emerald-soft);
+    border-color: rgba(5,150,105,0.35);
+  }
+  .step-item.active[data-phase="distribute"] {
+    color: var(--indigo);
+    background: var(--indigo-soft);
+    border-color: rgba(79,70,229,0.35);
+  }
+  .step-sep { color: var(--border-strong); font-size: 0.8rem; }
+
+  .round-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 0.73rem;
+    color: var(--muted);
+  }
+  .round-meta strong { color: var(--text); font-weight: 700; }
+  .round-meta strong.leader-text { color: var(--emerald); }
+
+  /* ── MAIN WORKSPACE ── */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    align-items: stretch;
+  }
+  @media (max-width: 1024px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .left-column {
+    padding: 16px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  .panel-header {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .panel-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    font-family: var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .panel-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  /* ── PRIMARY CANVAS ── */
+  .canvas-wrap {
+    position: relative;
+    height: 440px;
+    background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f1f5fb 100%);
+  }
+  #netCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .canvas-hud-top {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    display: flex;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .hud-badge {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+  .hud-badge span { color: var(--text); font-weight: 700; }
+
+  .rr-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .rr-label {
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+  .rr-chip {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    transition: all 0.2s ease;
+  }
+  .rr-chip.done {
+    color: var(--emerald);
+    border-color: rgba(5, 150, 105, 0.35);
+    background: rgba(5, 150, 105, 0.06);
+  }
+  .rr-chip.active {
+    color: #ffffff;
+    background: var(--emerald);
+    border-color: #047857;
+    font-weight: 700;
+  }
+
+  .canvas-legend {
+    position: absolute;
+    bottom: 12px;
+    left: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .leg {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    color: var(--muted);
+  }
+  .leg i {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  /* ── CONTAINER MESH & DATA FLOW SECTION ── */
+  .container-canvas-wrap {
+    position: relative;
+    height: 270px;
+    background: linear-gradient(180deg, #fafcff 0%, #f2f6fc 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  #containerCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .analogy-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+  }
+  @media (max-width: 900px) {
+    .analogy-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+  .an-card {
+    padding: 13px 14px;
+    border-right: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+  }
+  .an-card:last-child { border-right: none; }
+  .an-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+  }
+  .an-tag.private { background: var(--amber-soft); color: var(--amber); }
+  .an-tag.http { background: var(--cobalt-soft); color: var(--cobalt); }
+  .an-tag.leader { background: var(--emerald-soft); color: var(--emerald); }
+  .an-tag.sync { background: var(--indigo-soft); color: var(--indigo); }
+  .an-card h4 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .an-card p {
+    font-size: 0.74rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .an-card code {
+    font-family: var(--mono);
+    font-size: 0.69rem;
+    background: var(--bg);
+    color: var(--cobalt);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  /* ── RIGHT TELEMETRY SIDEBAR ── */
+  aside {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  @media (max-width: 1024px) {
+    aside { border-left: none; border-top: 1px solid var(--border); }
+  }
+
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .kpi { padding: 12px 16px; }
+  .kpi:first-child { border-right: 1px solid var(--border); }
+  .kpi-label {
+    font-size: 0.66rem;
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .kpi-val {
+    margin-top: 4px;
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-family: var(--mono);
+    color: var(--text);
+  }
+  .kpi-val.emerald { color: var(--emerald); }
+
+  .section-head {
+    padding: 10px 16px 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    font-family: var(--mono);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .peer-grid {
+    padding: 4px 12px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .p-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .p-card.is-leader {
+    border-color: var(--emerald);
+    box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.25);
+  }
+  .p-card[data-status="training"] { border-color: var(--amber); background: rgba(217,119,6,0.04); }
+  .p-card[data-status="sending"],
+  .p-card[data-status="uploaded"] { border-color: var(--cobalt); background: rgba(37,99,235,0.04); }
+  .p-card[data-status="receiving"],
+  .p-card[data-status="synced"] { border-color: var(--indigo); background: rgba(79,70,229,0.04); }
+  .p-card[data-status="aggregating"],
+  .p-card[data-status="verified"] { border-color: var(--emerald); background: rgba(5,150,105,0.05); }
+  .p-card[data-status="error"] { border-color: var(--crimson); background: var(--crimson-soft); }
+
+  .p-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    gap: 4px;
+  }
+  .p-id {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .leader-chip {
+    font-family: var(--mono);
+    font-size: 0.56rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: var(--emerald);
+    color: #ffffff;
+    letter-spacing: 0.04em;
+  }
+  .p-tag {
+    font-family: var(--mono);
+    font-size: 0.60rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .p-card[data-status="training"] .p-tag { color: var(--amber); background: var(--amber-soft); border-color: transparent; }
+  .p-card[data-status="sending"] .p-tag,
+  .p-card[data-status="uploaded"] .p-tag { color: var(--cobalt); background: var(--cobalt-soft); border-color: transparent; }
+  .p-card[data-status="receiving"] .p-tag,
+  .p-card[data-status="synced"] .p-tag { color: var(--indigo); background: var(--indigo-soft); border-color: transparent; }
+  .p-card[data-status="aggregating"] .p-tag,
+  .p-card[data-status="verified"] .p-tag { color: var(--emerald); background: var(--emerald-soft); border-color: transparent; }
+  .p-card[data-status="error"] .p-tag { color: var(--crimson); background: var(--crimson-soft); border-color: transparent; }
+
+  .p-metrics {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--mono);
+  }
+  .p-acc { font-size: 0.94rem; font-weight: 700; color: var(--text); }
+  .p-shards { font-size: 0.63rem; color: var(--muted); }
+  .p-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .p-bar > div {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cobalt), var(--emerald));
+    width: 0%;
+    transition: width 0.45s ease;
+  }
+
+  .chart-box {
+    padding: 4px 14px 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  #accChart {
+    width: 100%;
+    height: 100px;
+    display: block;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  .log-wrap {
+    flex: 1 0 auto;
+    min-height: 180px;
+    padding: 6px 12px 16px;
+    font-family: var(--mono);
+    font-size: 0.69rem;
+    line-height: 1.55;
+  }
+  .log-row {
+    padding: 3px 7px;
+    border-left: 2px solid var(--border-strong);
+    margin-bottom: 3px;
+    color: var(--muted);
+    word-break: break-word;
+  }
+  .log-row .ts { color: #94a3b8; margin-right: 6px; }
+  .log-row.train { border-color: var(--amber); color: #92400e; background: rgba(217,119,6,0.05); }
+  .log-row.transfer { border-color: var(--cobalt); color: #1e40af; background: rgba(37,99,235,0.05); }
+  .log-row.agg, .log-row.success { border-color: var(--emerald); color: #065f46; background: rgba(5,150,105,0.05); }
+  .log-row.dist { border-color: var(--indigo); color: #3730a3; background: rgba(79,70,229,0.05); }
+  .log-row.error { border-color: var(--crimson); color: #991b1b; background: rgba(220,38,38,0.06); }
+
+  /* ── LIVE DIGIT INFERENCE PANEL ── */
+  .infer-body {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .infer-body { grid-template-columns: 1fr; }
+  }
+  .pad-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+  #scribbleCanvas {
+    width: 280px;
+    height: 280px;
+    background: #0f172a;
+    border: 2px solid var(--border-strong);
+    border-radius: 10px;
+    cursor: crosshair;
+    touch-action: none;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .pad-actions {
+    width: 280px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-primary-sm {
+    background: var(--cobalt);
+    color: #ffffff;
+    border: 1px solid #1d4ed8;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 1;
+  }
+  .btn-primary-sm:hover { background: #1d4ed8; }
+
+  .infer-results {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pred-banner {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .pred-digit-box {
+    width: 68px;
+    height: 68px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 2px solid var(--emerald);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--emerald);
+    flex-shrink: 0;
+  }
+  .pred-digit-box.empty {
+    border-color: var(--border-strong);
+    color: var(--muted);
+    font-size: 1.5rem;
+  }
+  .pred-meta { flex: 1; }
+  .pred-meta .title {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .pred-meta .conf {
+    font-family: var(--mono);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .pred-meta .note {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .mini-preview-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  #previewCanvas {
+    width: 56px;
+    height: 56px;
+    background: #0f172a;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    image-rendering: pixelated;
+  }
+  .mini-preview-wrap span {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+
+  .prob-bars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+  }
+  .prob-row {
+    display: grid;
+    grid-template-columns: 18px 1fr 44px;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+  }
+  .prob-lbl { font-weight: 700; color: var(--text); }
+  .prob-track {
+    height: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .prob-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--cobalt);
+    transition: width 0.2s ease;
+  }
+  .prob-row.winner .prob-fill { background: var(--emerald); }
+  .prob-row.winner .prob-lbl,
+  .prob-row.winner .prob-pct { color: var(--emerald); font-weight: 700; }
+  .prob-pct { text-align: right; color: var(--muted); font-size: 0.68rem; }
+
+  /* ── IID vs NON-IID COMPARISON PANEL ── */
+  .cmp-body {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 250px;
+    gap: 18px;
+    align-items: stretch;
+  }
+  @media (max-width: 820px) {
+    .cmp-body { grid-template-columns: 1fr; }
+  }
+  #cmpChart {
+    width: 100%;
+    height: 210px;
+    display: block;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .cmp-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cmp-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .cmp-card.iid { border-left: 4px solid var(--cobalt); }
+  .cmp-card.non-iid { border-left: 4px solid var(--amber); }
+  .cmp-card .lbl {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cmp-card .val {
+    font-family: var(--mono);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-top: 4px;
+  }
+  .cmp-card .sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24">
+        <polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/>
+        <circle cx="12" cy="12" r="2.5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">DECENTRALIZED SWARM LEARNING</div>
+      <div class="brand-sub">MNIST · 6-Peer P2P Network · Rotating Leader Node</div>
+    </div>
+    <div id="connPill" class="conn-pill offline">
+      <span class="conn-dot"></span>
+      <span id="connText">Connecting</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="segmented" role="group" aria-label="Partition Strategy">
+      <button class="seg-btn" id="btnIid" onclick="selectStrategy('iid')">IID</button>
+      <button class="seg-btn active" id="btnNoniid" onclick="selectStrategy('non_iid')">NON-IID</button>
+    </div>
+    <select id="selRounds" class="ctrl-select" aria-label="Communication Rounds" onchange="renderRoundRobinQueue()">
+      <option value="3" selected>3 Rounds</option>
+      <option value="5">5 Rounds</option>
+      <option value="8">8 Rounds</option>
+      <option value="10">10 Rounds</option>
+    </select>
+    <button class="run-btn" id="runBtn" onclick="triggerRun()">Start Training</button>
+  </div>
+</header>
+
+<div class="pipeline-bar">
+  <div class="steps" id="pipelineSteps">
+    <div class="step-item" data-phase="train"><span class="idx">01</span> LOCAL TRAIN</div>
+    <span class="step-sep">/</span>
+    <div class="step-item" data-phase="collect"><span class="idx">02</span> P2P TO LEADER</div>
+    <span class="step-sep">/</span>
+    <div class="step-item" data-phase="aggregate"><span class="idx">03</span> LEADER AGGREGATES</div>
+    <span class="step-sep">/</span>
+    <div class="step-item" data-phase="distribute"><span class="idx">04</span> P2P BROADCAST</div>
+    <span class="step-sep">/</span>
+    <div class="step-item" data-phase="verify"><span class="idx">05</span> VERIFY SYNC</div>
+  </div>
+  <div class="round-meta">
+    <span>MODE: <strong id="metaStrategy">NON_IID</strong></span>
+    <span>ROUND: <strong id="metaRound">0 / 3</strong></span>
+    <span>LEADER: <strong id="metaLeader" class="leader-text">--</strong></span>
+    <span>PHASE: <strong id="metaPhase">Standby</strong></span>
+  </div>
+</div>
+
+<div class="workspace">
+  <div class="left-column">
+    <!-- PRIMARY LIVE P2P SWARM TOPOLOGY -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Decentralized Peer-to-Peer Swarm Mesh (Live)</span>
+        <span class="panel-sub">Round-robin leader election — each round elects one Leader Node to aggregate all peer updates</span>
+      </div>
+      <div class="rr-strip" id="rrStrip">
+        <span class="rr-label">Round-Robin Leader Queue:</span>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="netCanvas"></canvas>
+        <div class="canvas-hud-top">
+          <div class="hud-badge">TOPOLOGY: <span>6-NODE P2P MESH</span></div>
+          <div class="hud-badge">TRANSFERS: <span id="hudPackets">0 PKTS</span></div>
+        </div>
+        <div class="canvas-legend">
+          <div class="leg"><i style="background:#059669"></i>Rotating Leader / Verified</div>
+          <div class="leg"><i style="background:#d97706"></i>Local Training</div>
+          <div class="leg"><i style="background:#2563eb"></i>P2P Weight Upload (GET /model)</div>
+          <div class="leg"><i style="background:#4f46e5"></i>Leader Broadcast (POST /model)</div>
+          <div class="leg"><i style="background:#dc2626"></i>Fault</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECOND MESH: DOCKER CONTAINER P2P ARCHITECTURE & CLINICAL ANALOGY -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Docker Container P2P Mesh & Data Privacy Architecture</span>
+        <span class="panel-sub">Raw MNIST stays inside each container; weights move peer-to-peer over the swarmnet HTTP/HTTPS bus</span>
+      </div>
+      <div class="container-canvas-wrap" id="containerWrap">
+        <canvas id="containerCanvas"></canvas>
+      </div>
+      <div class="analogy-strip">
+        <div class="an-card">
+          <span class="an-tag private">Private Clinic</span>
+          <h4>Isolated Data Inside Containers</h4>
+          <p>Each container (<code>swarm-peer-1..6</code>) is an independent clinic with its own local MNIST flashcards. Raw images never leave the container.</p>
+        </div>
+        <div class="an-card">
+          <span class="an-tag http">Peer-to-Peer HTTP</span>
+          <h4>Only Model Weights Travel</h4>
+          <p>After local study (<code>POST /train</code>), peers send only their 8 learned weight tensors via <code>GET /model</code> — never patient/image data.</p>
+        </div>
+        <div class="an-card">
+          <span class="an-tag leader">Rotating Leader Node</span>
+          <h4>No Permanent Central Server</h4>
+          <p>Each round elects a rotating Leader Peer (R1: Peer 1, R2: Peer 2, ...). Peers send weights to the Leader, who averages them.</p>
+        </div>
+        <div class="an-card">
+          <span class="an-tag sync">P2P Broadcast Sync</span>
+          <h4>Equal Knowledge Every Round</h4>
+          <p>The Leader Node pushes the averaged global weights back to all other peers via <code>POST /model</code> before the next round starts.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- THIRD PANEL: LIVE DIGIT SCRIBBLE & GLOBAL MODEL TESTING -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Live Global Model Testing (All Digits 0-9)</span>
+        <span class="panel-sub">Draw any digit (0-9) below to test the aggregated Global Model produced by training</span>
+      </div>
+      <div class="infer-body">
+        <div class="pad-col">
+          <canvas id="scribbleCanvas" width="280" height="280"></canvas>
+          <div class="pad-actions">
+            <span class="hud-badge" id="globalModelBadge">MODEL: <span>GLOBAL (PRE-TRAIN)</span></span>
+            <button class="btn-secondary" onclick="clearScribble()">Clear</button>
+            <button class="btn-primary-sm" onclick="predictScribble()">Predict</button>
+          </div>
+        </div>
+
+        <div class="infer-results">
+          <div class="pred-banner">
+            <div class="pred-digit-box empty" id="predDigit">--</div>
+            <div class="pred-meta">
+              <div class="title">Model Prediction</div>
+              <div class="conf" id="predConf">Draw a digit on the pad</div>
+              <div class="note" id="predNote">Normalized to 28x28 MNIST format and evaluated via /api/predict</div>
+            </div>
+            <div class="mini-preview-wrap">
+              <canvas id="previewCanvas" width="28" height="28"></canvas>
+              <span>28x28 INPUT</span>
+            </div>
+          </div>
+
+          <div class="prob-bars" id="probBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOURTH PANEL: IID vs NON-IID COMPARISON BAR GRAPH -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">IID vs Non-IID Comparison (Bar Graph)</span>
+        <span class="panel-sub">Side-by-side bar comparison of round accuracy and final global test accuracy</span>
+      </div>
+      <div class="cmp-body">
+        <canvas id="cmpChart"></canvas>
+        <div class="cmp-summary">
+          <div class="cmp-card iid">
+            <div class="lbl">IID Global Test Accuracy</div>
+            <div class="val" id="cmpIidVal">--</div>
+            <div class="sub" id="cmpIidSub">Balanced 10-digit shards</div>
+          </div>
+          <div class="cmp-card non-iid">
+            <div class="lbl">Non-IID Global Test Accuracy</div>
+            <div class="val" id="cmpNoniidVal">--</div>
+            <div class="sub" id="cmpNoniidSub">Skewed 1-2 digit shards</div>
+          </div>
+          <div class="cmp-card" id="cmpGapCard">
+            <div class="lbl">IID vs Non-IID Gap</div>
+            <div class="val" id="cmpGapVal">--</div>
+            <div class="sub">Final test accuracy difference</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside>
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="kpi-label">Global Test Acc</div>
+        <div class="kpi-val emerald" id="kpiGlobal">--</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Mean Peer Acc</div>
+        <div class="kpi-val" id="kpiMean">--</div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <span>Peer Nodes (:8001 - :8006)</span>
+      <span id="peerHealthCount">0/6 Ready</span>
+    </div>
+    <div class="peer-grid" id="peerGrid"></div>
+
+    <div class="section-head">
+      <span>Round Accuracy Convergence</span>
+    </div>
+    <div class="chart-box">
+      <canvas id="accChart"></canvas>
+    </div>
+
+    <div class="section-head">
+      <span>Live P2P Event Stream</span>
+    </div>
+    <div class="log-wrap" id="logWrap"></div>
+  </aside>
+</div>
+
+<script>
+const NUM_PEERS = 6;
+const NON_IID_SHARDS = { 1: '0,6', 2: '1,7', 3: '2,8', 4: '3,9', 5: '4', 6: '5' };
+const STATUS_COLORS = {
+  idle: '#94a3b8',
+  ready: '#2563eb',
+  training: '#d97706',
+  trained: '#b45309',
+  collecting: '#059669',
+  sending: '#2563eb',
+  uploaded: '#1d4ed8',
+  aggregating: '#059669',
+  receiving: '#4f46e5',
+  synced: '#4338ca',
+  verified: '#059669',
+  error: '#dc2626',
+};
+
+const appState = {
+  connected: false,
+  running: false,
+  phase: 'idle',
+  phase_label: 'Standby — Click Start Training',
+  round: 0,
+  total_rounds: 3,
+  strategy: 'non_iid',
+  leader_id: null,
+  peers: {},
+  accuracy_history: [],
+  comparison: {
+    iid: { rounds: [], final_test_accuracy: null },
+    non_iid: { rounds: [], final_test_accuracy: null },
+  },
+  final_evaluation: null,
+  packetsTransferred: 0,
+};
+
+for (let i = 1; i <= NUM_PEERS; i++) {
+  appState.peers[i] = {
+    id: i,
+    status: 'idle',
+    healthy: false,
+    accuracy: null,
+    loss: null,
+    params: 0,
+    verified: false,
+    is_leader: false,
+    strategy: 'non_iid',
+  };
+}
+
+// ── CANVAS 1: DECENTRALIZED P2P MESH ────────────────────────
+const canvas = document.getElementById('netCanvas');
+const ctx = canvas.getContext('2d');
+let W = 800, H = 440, DPR = 1;
+const nodePos = []; // 1..6 (index 0 unused, pure P2P)
+const packets = [];
+const shockwaves = [];
+const nodeEnergy = new Array(NUM_PEERS + 1).fill(0);
+let leaderSpin = 0;
+
+// ── CANVAS 2: DOCKER CONTAINER P2P MESH ─────────────────────
+const cCanvas = document.getElementById('containerCanvas');
+const cCtx = cCanvas.getContext('2d');
+let CW = 800, CH = 270;
+const containerPackets = [];
+
+function resizeCanvases() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  const wrap = document.getElementById('canvasWrap');
+  W = wrap.clientWidth;
+  H = wrap.clientHeight;
+  canvas.width = Math.floor(W * DPR);
+  canvas.height = Math.floor(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  const cx = W / 2;
+  const cy = H / 2;
+  const radius = Math.min(W, H) * 0.35;
+  nodePos.length = 0;
+  nodePos.push({ x: cx, y: cy }); // center reference for background geometry only
+  for (let i = 0; i < NUM_PEERS; i++) {
+    const angle = (i / NUM_PEERS) * Math.PI * 2 - Math.PI / 2;
+    nodePos.push({
+      x: cx + radius * Math.cos(angle),
+      y: cy + radius * Math.sin(angle),
+    });
+  }
+
+  const cWrap = document.getElementById('containerWrap');
+  CW = cWrap.clientWidth;
+  CH = cWrap.clientHeight;
+  cCanvas.width = Math.floor(CW * DPR);
+  cCanvas.height = Math.floor(CH * DPR);
+  cCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  renderChart();
+  renderComparisonChart();
+}
+window.addEventListener('resize', resizeCanvases);
+
+function spawnTransferStream(fromPeer, toPeer, label) {
+  if (!nodePos[fromPeer] || !nodePos[toPeer] || fromPeer === toPeer) return;
+  const isToLeader = toPeer === appState.leader_id;
+  const color = isToLeader ? '#2563eb' : '#4f46e5';
+  const count = 14;
+
+  for (let i = 0; i < count; i++) {
+    packets.push({
+      fromIdx: fromPeer,
+      toIdx: toPeer,
+      progress: -i * 0.055,
+      speed: 0.022 + Math.random() * 0.008,
+      color,
+      size: 2.8 + (i === 0 ? 1.4 : 0),
+      curve: (Math.random() - 0.5) * 28,
+      label: i === 0 ? label : '',
+    });
+  }
+
+  for (let i = 0; i < 8; i++) {
+    containerPackets.push({
+      fromPeer,
+      toPeer,
+      progress: -i * 0.08,
+      speed: 0.024,
+      color,
+      label: i === 0 ? label : '',
+    });
+  }
+
+  appState.packetsTransferred += count;
+  document.getElementById('hudPackets').textContent = `${appState.packetsTransferred} PKTS`;
+}
+
+function spawnWave(idx, color) {
+  if (!nodePos[idx]) return;
+  shockwaves.push({
+    x: nodePos[idx].x,
+    y: nodePos[idx].y,
+    r: 30,
+    maxR: idx === appState.leader_id ? 92 : 70,
+    alpha: 0.78,
+    color,
+  });
+}
+
+function drawRoundedRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.lineTo(x + w - r, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r);
+  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r);
+  c.quadraticCurveTo(x, y, x + r, y);
+  c.closePath();
+}
+
+function renderNetCanvas(t) {
+  ctx.clearRect(0, 0, W, H);
+  if (nodePos.length < 7) return;
+
+  const center = nodePos[0];
+  const ringR = Math.min(W, H) * 0.35;
+  const leaderId = appState.leader_id;
+
+  // 1. Subtle P2P orbital rings
+  ctx.save();
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+  ctx.lineWidth = 1;
+  [1.0, 1.22].forEach((mult, idx) => {
+    ctx.beginPath();
+    ctx.setLineDash(idx === 1 ? [4, 7] : []);
+    ctx.arc(center.x, center.y, ringR * mult, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // 2. Full Peer-to-Peer Mesh Links (all pairs i < j)
+  for (let i = 1; i <= NUM_PEERS; i++) {
+    for (let j = i + 1; j <= NUM_PEERS; j++) {
+      const a = nodePos[i];
+      const b = nodePos[j];
+      const involvesLeader = leaderId && (i === leaderId || j === leaderId);
+      const otherPeer = leaderId === i ? appState.peers[j] : leaderId === j ? appState.peers[i] : null;
+      const otherStatus = otherPeer ? otherPeer.status : 'idle';
+      const activeTransfer = involvesLeader && (otherStatus === 'sending' || otherStatus === 'receiving');
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      if (activeTransfer) {
+        ctx.strokeStyle = otherStatus === 'sending' ? '#2563eb' : '#4f46e5';
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = 2.1;
+        ctx.setLineDash([6, 8]);
+        ctx.lineDashOffset = (otherStatus === 'sending' ? -1 : 1) * t * 44;
+      } else if (involvesLeader) {
+        ctx.strokeStyle = 'rgba(5, 150, 105, 0.50)';
+        ctx.lineWidth = 1.9;
+      } else {
+        ctx.strokeStyle = leaderId ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.30)';
+        ctx.lineWidth = 1;
+      }
+      ctx.stroke();
+
+      // Directional arrowhead toward/from Leader during active collect/distribute
+      if (involvesLeader && (appState.phase === 'collect' || appState.phase === 'distribute')) {
+        const leaderEnd = i === leaderId ? a : b;
+        const peerEnd = i === leaderId ? b : a;
+        const src = appState.phase === 'collect' ? peerEnd : leaderEnd;
+        const dst = appState.phase === 'collect' ? leaderEnd : peerEnd;
+        const ang = Math.atan2(dst.y - src.y, dst.x - src.x);
+        const mx = (src.x + dst.x) * 0.5 + Math.cos(ang) * 14;
+        const my = (src.y + dst.y) * 0.5 + Math.sin(ang) * 14;
+        ctx.setLineDash([]);
+        ctx.fillStyle = appState.phase === 'collect' ? '#2563eb' : '#4f46e5';
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(mx + Math.cos(ang) * 6, my + Math.sin(ang) * 6);
+        ctx.lineTo(mx + Math.cos(ang + 2.5) * 6, my + Math.sin(ang + 2.5) * 6);
+        ctx.lineTo(mx + Math.cos(ang - 2.5) * 6, my + Math.sin(ang - 2.5) * 6);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // 3. Center subtle P2P status watermark (NO server icon)
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '700 10px Cascadia Code, monospace';
+  ctx.fillText('DECENTRALIZED P2P MESH', center.x, center.y - 8);
+  ctx.fillStyle = leaderId ? '#059669' : '#64748b';
+  ctx.font = '700 11px Cascadia Code, monospace';
+  ctx.fillText(leaderId ? `ROUND LEADER: PEER 0${leaderId}` : 'NO CENTRAL SERVER', center.x, center.y + 8);
+  ctx.restore();
+
+  // 4. Shockwaves
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    const w = shockwaves[i];
+    w.r += (w.maxR - w.r) * 0.08 + 1.1;
+    w.alpha *= 0.93;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+    ctx.strokeStyle = w.color;
+    ctx.globalAlpha = w.alpha;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+    if (w.alpha < 0.03) shockwaves.splice(i, 1);
+  }
+
+  // 5. Moving P2P weight packets
+  for (let i = packets.length - 1; i >= 0; i--) {
+    const pk = packets[i];
+    pk.progress += pk.speed;
+    if (pk.progress < 0) continue;
+    if (pk.progress >= 1) {
+      nodeEnergy[pk.toIdx] = Math.min(1, nodeEnergy[pk.toIdx] + 0.35);
+      packets.splice(i, 1);
+      continue;
+    }
+
+    const a = nodePos[pk.fromIdx];
+    const b = nodePos[pk.toIdx];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len;
+    const ny = dx / len;
+    const getPt = (u) => {
+      const arc = Math.sin(u * Math.PI) * pk.curve;
+      return { x: a.x + dx * u + nx * arc, y: a.y + dy * u + ny * arc };
+    };
+    const head = getPt(pk.progress);
+    const tail = getPt(Math.max(0, pk.progress - 0.14));
+
+    ctx.save();
+    const grad = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
+    grad.addColorStop(0, 'rgba(37, 99, 235, 0)');
+    grad.addColorStop(1, pk.color);
+    ctx.beginPath();
+    ctx.moveTo(tail.x, tail.y);
+    ctx.lineTo(head.x, head.y);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = pk.size;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(head.x, head.y, pk.size * 0.95, 0, Math.PI * 2);
+    ctx.fillStyle = pk.color;
+    ctx.fill();
+
+    if (pk.label) {
+      ctx.font = '600 10px Cascadia Code, monospace';
+      ctx.fillStyle = pk.color;
+      ctx.fillText(pk.label, head.x + 8, head.y - 6);
+    }
+    ctx.restore();
+  }
+
+  // 6. Six Peer Nodes (with Rotating Leader highlight)
+  leaderSpin += appState.phase === 'aggregate' ? 0.055 : 0.014;
+  for (let i = 1; i <= NUM_PEERS; i++) {
+    const pos = nodePos[i];
+    const peer = appState.peers[i] || { id: i, status: 'idle', accuracy: null, strategy: appState.strategy };
+    const st = peer.status || 'idle';
+    const isLeader = i === leaderId;
+    const color = isLeader && st === 'aggregating' ? '#059669' : (STATUS_COLORS[st] || '#94a3b8');
+    nodeEnergy[i] *= 0.92;
+
+    ctx.save();
+    if (st !== 'idle' || isLeader || nodeEnergy[i] > 0.05) {
+      const gR = (isLeader ? 48 : 42) + nodeEnergy[i] * 12;
+      const ng = ctx.createRadialGradient(pos.x, pos.y, 14, pos.x, pos.y, gR);
+      ng.addColorStop(0, (isLeader ? '#059669' : color) + '28');
+      ng.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = ng;
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, gR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rotating ring on Leader Node (or sweeping arc while training)
+    if (isLeader) {
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, 37, leaderSpin, leaderSpin + Math.PI * 1.45);
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+    } else if (st === 'training') {
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, 35, t * 3.4, t * 3.4 + Math.PI * 1.2);
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, 29, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = isLeader ? '#059669' : color;
+    ctx.lineWidth = isLeader ? 2.8 : 2.2;
+    ctx.stroke();
+
+    // Leader pill above node
+    if (isLeader) {
+      const leaderLabel = appState.phase === 'collect'
+        ? 'LEADER · COLLECT'
+        : appState.phase === 'aggregate'
+        ? 'LEADER · FEDAVG'
+        : 'LEADER';
+      const pillW = leaderLabel.length * 6.2 + 12;
+      drawRoundedRect(ctx, pos.x - pillW / 2, pos.y - 47, pillW, 15, 4);
+      ctx.fillStyle = '#059669';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 8.5px Cascadia Code, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(leaderLabel, pos.x, pos.y - 36.5);
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '700 10.5px Cascadia Code, monospace';
+    ctx.fillText(`PEER 0${i}`, pos.x, pos.y - 3);
+
+    ctx.fillStyle = color;
+    ctx.font = '700 8.2px Cascadia Code, monospace';
+    ctx.fillText(st.toUpperCase(), pos.x, pos.y + 10);
+
+    const accText = peer.accuracy != null ? `${(peer.accuracy * 100).toFixed(1)}%` : '--';
+    const shardText = (peer.strategy || appState.strategy) === 'non_iid'
+      ? `DIGITS ${NON_IID_SHARDS[i]}`
+      : 'IID 10K';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '700 10.5px Cascadia Code, monospace';
+    ctx.fillText(accText, pos.x, pos.y + 43);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '500 9px Cascadia Code, monospace';
+    ctx.fillText(shardText, pos.x, pos.y + 55);
+    ctx.restore();
+  }
+}
+
+// ── CANVAS 2: DOCKER CONTAINERS P2P MESH (NO CENTRAL SERVER) ─
+function renderContainerMesh(t) {
+  cCtx.clearRect(0, 0, CW, CH);
+
+  const padX = 24;
+  const colGap = 12;
+  const boxW = Math.max(96, (CW - padX * 2 - colGap * (NUM_PEERS - 1)) / NUM_PEERS);
+  const boxH = 136;
+  const boxY = 26;
+  const busY = boxY + boxH + 46;
+  const leaderId = appState.leader_id;
+
+  // Draw swarmnet P2P bridge bus
+  cCtx.save();
+  cCtx.strokeStyle = '#64748b';
+  cCtx.lineWidth = 2.2;
+  cCtx.beginPath();
+  cCtx.moveTo(padX + boxW / 2, busY);
+  cCtx.lineTo(CW - padX - boxW / 2, busY);
+  cCtx.stroke();
+
+  cCtx.fillStyle = '#e2e8f0';
+  drawRoundedRect(cCtx, CW / 2 - 195, busY - 12, 390, 24, 12);
+  cCtx.fill();
+  cCtx.fillStyle = '#1e293b';
+  cCtx.font = '700 9.5px Cascadia Code, monospace';
+  cCtx.textAlign = 'center';
+  cCtx.fillText('swarmnet P2P Bridge (HTTP/HTTPS Weights Only · No Raw Data)', CW / 2, busY + 3.5);
+  cCtx.restore();
+
+  // Compute container centers
+  const centers = [];
+  for (let i = 0; i < NUM_PEERS; i++) {
+    const x = padX + i * (boxW + colGap);
+    const cx = x + boxW / 2;
+    centers.push({ x, y: boxY, cx, portY: boxY + boxH });
+  }
+
+  // Draw vertical drops from each container to the P2P bus
+  centers.forEach((ct, idx) => {
+    const pid = idx + 1;
+    const peer = appState.peers[pid] || { status: 'idle' };
+    const st = peer.status || 'idle';
+    const isLeader = pid === leaderId;
+    const active = st === 'sending' || st === 'receiving' || isLeader;
+    const col = isLeader ? '#059669' : (STATUS_COLORS[st] || '#94a3b8');
+
+    cCtx.save();
+    cCtx.beginPath();
+    cCtx.moveTo(ct.cx, ct.portY);
+    cCtx.lineTo(ct.cx, busY);
+    cCtx.strokeStyle = active ? col : '#cbd5e1';
+    cCtx.lineWidth = active ? 2.2 : 1.4;
+    if (st === 'sending' || st === 'receiving') {
+      cCtx.setLineDash([5, 6]);
+      cCtx.lineDashOffset = st === 'sending' ? t * 40 : -t * 40;
+    }
+    cCtx.stroke();
+    cCtx.restore();
+  });
+
+  // Draw 6 Docker container boxes
+  centers.forEach((ct, idx) => {
+    const pid = idx + 1;
+    const peer = appState.peers[pid] || { status: 'idle', strategy: appState.strategy };
+    const st = peer.status || 'idle';
+    const isLeader = pid === leaderId;
+    const col = isLeader ? '#059669' : (STATUS_COLORS[st] || '#94a3b8');
+    const shard = (peer.strategy || appState.strategy) === 'non_iid'
+      ? `MNIST: [${NON_IID_SHARDS[pid]}]`
+      : 'MNIST: 10k IID';
+
+    cCtx.save();
+    if (isLeader) {
+      drawRoundedRect(cCtx, ct.cx - 30, ct.y - 17, 60, 14, 4);
+      cCtx.fillStyle = '#059669';
+      cCtx.fill();
+      cCtx.fillStyle = '#ffffff';
+      cCtx.font = '700 8px Cascadia Code, monospace';
+      cCtx.textAlign = 'center';
+      cCtx.fillText('LEADER', ct.cx, ct.y - 7);
+    }
+
+    drawRoundedRect(cCtx, ct.x, ct.y, boxW, boxH, 8);
+    cCtx.fillStyle = '#ffffff';
+    cCtx.fill();
+    cCtx.setLineDash(isLeader ? [] : [4, 3]);
+    cCtx.strokeStyle = isLeader || st !== 'idle' ? col : '#94a3b8';
+    cCtx.lineWidth = isLeader ? 2.2 : (st !== 'idle' ? 1.8 : 1.2);
+    cCtx.stroke();
+    cCtx.setLineDash([]);
+
+    // Container header bar
+    cCtx.fillStyle = isLeader ? '#ecfdf5' : '#f1f5f9';
+    drawRoundedRect(cCtx, ct.x + 1, ct.y + 1, boxW - 2, 22, 6);
+    cCtx.fill();
+    cCtx.fillStyle = '#0f172a';
+    cCtx.font = '700 9.5px Cascadia Code, monospace';
+    cCtx.textAlign = 'center';
+    cCtx.fillText(`swarm-peer-${pid}`, ct.cx, ct.y + 15);
+
+    // DNS + Port badge
+    cCtx.fillStyle = '#64748b';
+    cCtx.font = '600 8px Cascadia Code, monospace';
+    cCtx.fillText(`peer${pid}:8000 (:${8000 + pid})`, ct.cx, ct.y + 35);
+
+    // Inner FastAPI + CNN box
+    drawRoundedRect(cCtx, ct.x + 8, ct.y + 42, boxW - 16, 36, 5);
+    cCtx.fillStyle = st !== 'idle' ? col + '16' : '#f8fafc';
+    cCtx.fill();
+    cCtx.strokeStyle = st !== 'idle' ? col : '#cbd5e1';
+    cCtx.lineWidth = 1;
+    cCtx.stroke();
+    cCtx.fillStyle = '#0f172a';
+    cCtx.font = '600 9px Inter, sans-serif';
+    cCtx.fillText(isLeader ? 'Leader: FedAvg' : 'FastAPI + CNN', ct.cx, ct.y + 57);
+    cCtx.fillStyle = '#64748b';
+    cCtx.font = '600 7.5px Cascadia Code, monospace';
+    cCtx.fillText(isLeader ? 'Aggregates Round' : 'Local Trainer', ct.cx, ct.y + 70);
+
+    // Private Data Lock box inside container
+    drawRoundedRect(cCtx, ct.x + 8, ct.y + 84, boxW - 16, 42, 5);
+    cCtx.fillStyle = '#fffbeb';
+    cCtx.fill();
+    cCtx.strokeStyle = '#fcd34d';
+    cCtx.lineWidth = 1;
+    cCtx.stroke();
+    cCtx.fillStyle = '#92400e';
+    cCtx.font = '700 8.5px Cascadia Code, monospace';
+    cCtx.fillText(shard, ct.cx, ct.y + 101);
+    cCtx.font = '600 7.5px Cascadia Code, monospace';
+    cCtx.fillStyle = '#b45309';
+    cCtx.fillText('LOCAL ONLY', ct.cx, ct.y + 116);
+    cCtx.restore();
+  });
+
+  // Animate P2P weight packets directly between fromPeer container and toPeer (Leader) container
+  for (let i = containerPackets.length - 1; i >= 0; i--) {
+    const pk = containerPackets[i];
+    pk.progress += pk.speed;
+    if (pk.progress < 0) continue;
+    if (pk.progress >= 1) {
+      containerPackets.splice(i, 1);
+      continue;
+    }
+
+    const fromCt = centers[pk.fromPeer - 1];
+    const toCt = centers[pk.toPeer - 1];
+    if (!fromCt || !toCt) { containerPackets.splice(i, 1); continue; }
+
+    // 3-segment path: fromContainer -> bus -> along bus -> toContainer
+    const pts = [
+      { x: fromCt.cx, y: fromCt.portY },
+      { x: fromCt.cx, y: busY },
+      { x: toCt.cx, y: busY },
+      { x: toCt.cx, y: toCt.portY },
+    ];
+
+    const u = pk.progress * 3;
+    const seg = Math.min(2, Math.floor(u));
+    const localT = u - seg;
+    const ax = pts[seg].x + (pts[seg + 1].x - pts[seg].x) * localT;
+    const ay = pts[seg].y + (pts[seg + 1].y - pts[seg].y) * localT;
+
+    cCtx.save();
+    cCtx.beginPath();
+    cCtx.arc(ax, ay, 4.2, 0, Math.PI * 2);
+    cCtx.fillStyle = pk.color;
+    cCtx.fill();
+    if (pk.label) {
+      cCtx.font = '700 8.5px Cascadia Code, monospace';
+      cCtx.fillStyle = pk.color;
+      cCtx.fillText(pk.label, ax + 8, ay - 6);
+    }
+    cCtx.restore();
+  }
+}
+
+function renderLoop(now) {
+  const t = now * 0.001;
+  renderNetCanvas(t);
+  renderContainerMesh(t);
+  requestAnimationFrame(renderLoop);
+}
+
+// ── UI RENDERING ────────────────────────────────────────────
+function renderPeers() {
+  const grid = document.getElementById('peerGrid');
+  let readyCount = 0;
+  let accSum = 0;
+  let accCnt = 0;
+  grid.innerHTML = '';
+
+  for (let i = 1; i <= NUM_PEERS; i++) {
+    const p = appState.peers[i] || { id: i, status: 'idle' };
+    if (p.healthy) readyCount++;
+    if (p.accuracy != null) { accSum += p.accuracy; accCnt++; }
+    const pct = p.accuracy != null ? (p.accuracy * 100).toFixed(1) + '%' : '--';
+    const barW = p.accuracy != null ? Math.min(100, Math.max(0, p.accuracy * 100)) : 0;
+    const shard = (p.strategy || appState.strategy) === 'non_iid' ? `Digits ${NON_IID_SHARDS[i]}` : 'IID · 10k';
+    const isLeader = i === appState.leader_id;
+
+    grid.innerHTML += `
+      <div class="p-card ${isLeader ? 'is-leader' : ''}" data-status="${p.status || 'idle'}">
+        <div class="p-top">
+          <span class="p-id">PEER 0${i} ${isLeader ? '<span class="leader-chip">LEADER</span>' : ''}</span>
+          <span class="p-tag">${p.status || 'idle'}</span>
+        </div>
+        <div class="p-metrics">
+          <span class="p-acc">${pct}</span>
+          <span class="p-shards">${shard}</span>
+        </div>
+        <div class="p-bar"><div style="width:${barW}%"></div></div>
+      </div>`;
+  }
+
+  document.getElementById('peerHealthCount').textContent = `${readyCount}/6 Ready`;
+  document.getElementById('kpiMean').textContent = accCnt ? `${((accSum / accCnt) * 100).toFixed(2)}%` : '--';
+}
+
+function renderMeta() {
+  document.getElementById('metaStrategy').textContent = (appState.strategy || 'non_iid').toUpperCase();
+  document.getElementById('metaRound').textContent = `${appState.round} / ${appState.total_rounds}`;
+  document.getElementById('metaLeader').textContent = appState.leader_id ? `PEER 0${appState.leader_id}` : '--';
+  document.getElementById('metaPhase').textContent = appState.phase_label || 'Standby';
+
+  const runBtn = document.getElementById('runBtn');
+  runBtn.disabled = !!appState.running;
+  runBtn.textContent = appState.running ? 'Training Running...' : 'Start Training';
+
+  document.getElementById('btnIid').classList.toggle('active', appState.strategy === 'iid');
+  document.getElementById('btnNoniid').classList.toggle('active', appState.strategy === 'non_iid');
+
+  const steps = document.querySelectorAll('#pipelineSteps .step-item');
+  steps.forEach((el) => {
+    el.classList.toggle('active', el.dataset.phase === appState.phase);
+  });
+
+  if (appState.final_evaluation && appState.final_evaluation.test_accuracy_percent != null) {
+    document.getElementById('kpiGlobal').textContent = `${appState.final_evaluation.test_accuracy_percent.toFixed(2)}%`;
+  } else {
+    document.getElementById('kpiGlobal').textContent = '--';
+  }
+
+  const gmBadge = document.getElementById('globalModelBadge');
+  if (gmBadge) {
+    gmBadge.innerHTML = appState.global_model_ready
+      ? `MODEL: <span>GLOBAL (R${appState.global_model_round || appState.round})</span>`
+      : 'MODEL: <span>GLOBAL (UNTRAINED)</span>';
+  }
+
+  renderRoundRobinQueue();
+}
+
+function renderRoundRobinQueue() {
+  const strip = document.getElementById('rrStrip');
+  if (!strip) return;
+  const total = appState.running
+    ? (appState.total_rounds || 3)
+    : (parseInt(document.getElementById('selRounds').value, 10) || appState.total_rounds || 3);
+  let html = '<span class="rr-label">Round-Robin Leader Queue:</span>';
+  for (let r = 1; r <= total; r++) {
+    const lid = ((r - 1) % NUM_PEERS) + 1;
+    let cls = 'rr-chip';
+    if (appState.round > r || (appState.phase === 'complete' && appState.round >= r)) {
+      cls += ' done';
+    } else if (appState.round === r && appState.leader_id === lid) {
+      cls += ' active';
+    }
+    html += `<span class="${cls}">R${r}: P0${lid}</span>`;
+  }
+  strip.innerHTML = html;
+}
+
+function renderChart() {
+  const c = document.getElementById('accChart');
+  const x = c.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = c.clientWidth;
+  const ch = c.clientHeight;
+  c.width = cw * dpr;
+  c.height = ch * dpr;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.clearRect(0, 0, cw, ch);
+
+  x.strokeStyle = '#e2e8f0';
+  x.lineWidth = 1;
+  [0.25, 0.5, 0.75].forEach((f) => {
+    const y = ch * f;
+    x.beginPath(); x.moveTo(0, y); x.lineTo(cw, y); x.stroke();
+  });
+
+  const hist = appState.accuracy_history || [];
+  if (hist.length === 0) {
+    x.fillStyle = '#64748b';
+    x.font = '10px Cascadia Code, monospace';
+    x.textAlign = 'center';
+    x.fillText('Click Start Training to begin...', cw / 2, ch / 2 + 3);
+    return;
+  }
+
+  const padX = 28, padY = 18;
+  const minAcc = 0.5, maxAcc = 1.0;
+  const pts = hist.map((pt, idx) => ({
+    px: hist.length === 1 ? cw / 2 : padX + (idx / (hist.length - 1)) * (cw - padX * 2),
+    py: ch - padY - ((Math.max(minAcc, Math.min(maxAcc, pt.accuracy)) - minAcc) / (maxAcc - minAcc)) * (ch - padY * 2),
+    val: pt.accuracy,
+    round: pt.round,
+  }));
+
+  if (pts.length > 1) {
+    x.beginPath();
+    x.moveTo(pts[0].px, ch - padY);
+    pts.forEach((p) => x.lineTo(p.px, p.py));
+    x.lineTo(pts[pts.length - 1].px, ch - padY);
+    x.closePath();
+    const grad = x.createLinearGradient(0, 0, 0, ch);
+    grad.addColorStop(0, 'rgba(5, 150, 105, 0.20)');
+    grad.addColorStop(1, 'rgba(5, 150, 105, 0.0)');
+    x.fillStyle = grad;
+    x.fill();
+
+    x.beginPath();
+    pts.forEach((p, idx) => (idx === 0 ? x.moveTo(p.px, p.py) : x.lineTo(p.px, p.py)));
+    x.strokeStyle = '#059669';
+    x.lineWidth = 2;
+    x.stroke();
+  }
+
+  pts.forEach((p) => {
+    x.beginPath();
+    x.arc(p.px, p.py, 3.5, 0, Math.PI * 2);
+    x.fillStyle = '#059669';
+    x.fill();
+    x.fillStyle = '#0f172a';
+    x.font = '600 9px Cascadia Code, monospace';
+    x.textAlign = 'center';
+    x.fillText(`R${p.round} ${(p.val * 100).toFixed(1)}%`, p.px, p.py - 7);
+  });
+}
+
+function appendLog(entry) {
+  const wrap = document.getElementById('logWrap');
+  const div = document.createElement('div');
+  div.className = `log-row ${entry.level || 'info'}`;
+  div.innerHTML = `<span class="ts">${entry.ts || ''}</span>${entry.message}`;
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+  while (wrap.children.length > 120) wrap.removeChild(wrap.firstChild);
+}
+
+// ── LIVE SSE CONNECTION ─────────────────────────────────────
+function connectSSE() {
+  const pill = document.getElementById('connPill');
+  const text = document.getElementById('connText');
+
+  if (window.location.protocol === 'file:') {
+    pill.className = 'conn-pill offline';
+    text.textContent = 'File Mode (Run orchestrator.py)';
+    appendLog({ ts: '--:--:--', level: 'info', message: 'Opened as static file. Run `python orchestrator.py` for live P2P telemetry.' });
+    return;
+  }
+
+  const es = new EventSource('/events');
+  es.onopen = () => {
+    appState.connected = true;
+    pill.className = 'conn-pill live';
+    text.textContent = 'Live Stream';
+  };
+  es.onerror = () => {
+    appState.connected = false;
+    pill.className = 'conn-pill offline';
+    text.textContent = 'Reconnecting';
+  };
+
+  es.addEventListener('snapshot', (ev) => {
+    const data = JSON.parse(ev.data);
+    Object.assign(appState, data);
+    document.getElementById('logWrap').innerHTML = '';
+    (data.logs || []).forEach(appendLog);
+    renderMeta();
+    renderPeers();
+    renderChart();
+    renderComparisonChart();
+  });
+
+  es.addEventListener('meta', (ev) => {
+    const patch = JSON.parse(ev.data);
+    const prevPhase = appState.phase;
+    const prevLeader = appState.leader_id;
+    Object.assign(appState, patch);
+    if (patch.leader_id && patch.leader_id !== prevLeader) {
+      spawnWave(patch.leader_id, '#059669');
+    }
+    if (patch.phase === 'aggregate' && prevPhase !== 'aggregate' && appState.leader_id) {
+      spawnWave(appState.leader_id, '#059669');
+    }
+    renderMeta();
+  });
+
+  es.addEventListener('peer', (ev) => {
+    const peer = JSON.parse(ev.data);
+    const prev = appState.peers[peer.id] || {};
+    appState.peers[peer.id] = peer;
+    if (peer.status === 'trained' && prev.status !== 'trained') {
+      spawnWave(peer.id, '#d97706');
+    } else if (peer.status === 'verified' && prev.status !== 'verified') {
+      spawnWave(peer.id, '#059669');
+    }
+    renderPeers();
+  });
+
+  es.addEventListener('transfer', (ev) => {
+    const tr = JSON.parse(ev.data);
+    spawnTransferStream(tr.from_peer, tr.to_peer, tr.label);
+  });
+
+  es.addEventListener('chart', (ev) => {
+    const pt = JSON.parse(ev.data);
+    appState.accuracy_history.push(pt);
+    renderChart();
+  });
+
+  es.addEventListener('comparison', (ev) => {
+    appState.comparison = JSON.parse(ev.data);
+    renderComparisonChart();
+  });
+
+  es.addEventListener('log', (ev) => {
+    appendLog(JSON.parse(ev.data));
+  });
+}
+
+// ── CONTROLS ────────────────────────────────────────────────
+function selectStrategy(strategy) {
+  if (appState.running) return;
+  appState.strategy = strategy;
+  for (let i = 1; i <= NUM_PEERS; i++) {
+    if (appState.peers[i]) appState.peers[i].strategy = strategy;
+  }
+  renderMeta();
+  renderPeers();
+}
+
+async function triggerRun() {
+  if (appState.running) return;
+  if (window.location.protocol === 'file:') {
+    appendLog({ ts: '--:--:--', level: 'error', message: 'Cannot start Docker run from file:// URL. Launch via `python orchestrator.py`.' });
+    return;
+  }
+  const rounds = parseInt(document.getElementById('selRounds').value, 10) || 3;
+  appState.packetsTransferred = 0;
+  document.getElementById('hudPackets').textContent = '0 PKTS';
+  try {
+    const resp = await fetch('/api/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ strategy: appState.strategy, rounds }),
+    });
+    if (!resp.ok) {
+      const err = await resp.json();
+      appendLog({ ts: '--:--:--', level: 'error', message: err.error || 'Failed to start training' });
+    }
+  } catch (e) {
+    appendLog({ ts: '--:--:--', level: 'error', message: `Start failed: ${e}` });
+  }
+}
+
+window.addEventListener('load', () => {
+  resizeCanvases();
+  renderMeta();
+  renderPeers();
+  renderChart();
+  renderComparisonChart();
+  initScribblePad();
+  renderProbBars([]);
+  connectSSE();
+  requestAnimationFrame(renderLoop);
+});
+
+function renderComparisonChart() {
+  const cmp = appState.comparison || { iid: { rounds: [] }, non_iid: { rounds: [] } };
+  const iidData = cmp.iid || { rounds: [], final_test_accuracy: null };
+  const noniidData = cmp.non_iid || { rounds: [], final_test_accuracy: null };
+
+  const iidAcc = iidData.final_test_accuracy;
+  const noniidAcc = noniidData.final_test_accuracy;
+  document.getElementById('cmpIidVal').textContent = iidAcc != null ? `${(iidAcc * 100).toFixed(2)}%` : '--';
+  document.getElementById('cmpNoniidVal').textContent = noniidAcc != null ? `${(noniidAcc * 100).toFixed(2)}%` : '--';
+  document.getElementById('cmpIidSub').textContent = iidData.rounds.length
+    ? `${iidData.rounds.length} round(s) recorded`
+    : 'Run IID mode to record bars';
+  document.getElementById('cmpNoniidSub').textContent = noniidData.rounds.length
+    ? `${noniidData.rounds.length} round(s) recorded`
+    : 'Run NON-IID mode to record bars';
+
+  const gapEl = document.getElementById('cmpGapVal');
+  if (gapEl) {
+    if (iidAcc != null && noniidAcc != null) {
+      const diff = (iidAcc - noniidAcc) * 100;
+      gapEl.textContent = `${diff >= 0 ? '+' : ''}${diff.toFixed(2)}%`;
+    } else {
+      gapEl.textContent = '--';
+    }
+  }
+
+  const c = document.getElementById('cmpChart');
+  if (!c) return;
+  const x = c.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = c.clientWidth || 500;
+  const ch = c.clientHeight || 210;
+  c.width = cw * dpr;
+  c.height = ch * dpr;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.clearRect(0, 0, cw, ch);
+
+  const padL = 42, padR = 20, padT = 28, padB = 30;
+  const plotW = cw - padL - padR;
+  const plotH = ch - padT - padB;
+
+  // Gridlines & Y-axis labels (0% to 100%)
+  x.font = '600 9.5px Cascadia Code, monospace';
+  [0, 0.25, 0.5, 0.75, 1.0].forEach((val) => {
+    const y = padT + plotH - val * plotH;
+    x.strokeStyle = '#e2e8f0';
+    x.lineWidth = 1;
+    x.beginPath();
+    x.moveTo(padL, y);
+    x.lineTo(padL + plotW, y);
+    x.stroke();
+    x.fillStyle = '#64748b';
+    x.textAlign = 'right';
+    x.fillText(`${Math.round(val * 100)}%`, padL - 6, y + 3);
+  });
+
+  // Legend
+  x.textAlign = 'left';
+  x.fillStyle = '#2563eb';
+  x.fillRect(padL, 8, 12, 8);
+  x.fillStyle = '#0f172a';
+  x.fillText('IID', padL + 16, 15);
+
+  x.fillStyle = '#d97706';
+  x.fillRect(padL + 56, 8, 12, 8);
+  x.fillStyle = '#0f172a';
+  x.fillText('NON-IID', padL + 72, 15);
+
+  const iidRounds = iidData.rounds || [];
+  const noniidRounds = noniidData.rounds || [];
+  const maxR = Math.max(
+    3,
+    iidRounds.length ? iidRounds[iidRounds.length - 1].round : 0,
+    noniidRounds.length ? noniidRounds[noniidRounds.length - 1].round : 0
+  );
+
+  // Build grouped categories: R1..Rn + FINAL
+  const categories = [];
+  for (let r = 1; r <= maxR; r++) {
+    const iidPt = iidRounds.find((p) => p.round === r);
+    const noniidPt = noniidRounds.find((p) => p.round === r);
+    categories.push({
+      label: `R${r}`,
+      iid: iidPt ? iidPt.accuracy : null,
+      noniid: noniidPt ? noniidPt.accuracy : null,
+    });
+  }
+  categories.push({
+    label: 'FINAL',
+    iid: iidAcc != null ? iidAcc : null,
+    noniid: noniidAcc != null ? noniidAcc : null,
+  });
+
+  if (!iidRounds.length && !noniidRounds.length && iidAcc == null && noniidAcc == null) {
+    x.fillStyle = '#64748b';
+    x.font = '11px Cascadia Code, monospace';
+    x.textAlign = 'center';
+    x.fillText('Start training in IID and NON-IID to compare bars', padL + plotW / 2, padT + plotH / 2);
+  }
+
+  const groupW = plotW / categories.length;
+  const barW = Math.min(26, Math.max(10, groupW * 0.28));
+  const gapBetweenBars = Math.max(4, barW * 0.22);
+
+  categories.forEach((cat, idx) => {
+    const cx = padL + idx * groupW + groupW / 2;
+    const baseY = padT + plotH;
+
+    // X-axis label
+    x.fillStyle = cat.label === 'FINAL' ? '#0f172a' : '#64748b';
+    x.font = cat.label === 'FINAL' ? '700 9.5px Cascadia Code, monospace' : '600 9.5px Cascadia Code, monospace';
+    x.textAlign = 'center';
+    x.fillText(cat.label, cx, baseY + 16);
+
+    // IID bar (left)
+    const iidX = cx - barW - gapBetweenBars / 2;
+    if (cat.iid != null) {
+      const h = Math.max(2, Math.min(1, cat.iid) * plotH);
+      x.fillStyle = '#2563eb';
+      x.fillRect(iidX, baseY - h, barW, h);
+      x.fillStyle = '#1e3a8a';
+      x.font = '700 8.5px Cascadia Code, monospace';
+      x.fillText(`${(cat.iid * 100).toFixed(0)}%`, iidX + barW / 2, baseY - h - 5);
+    } else {
+      x.fillStyle = '#e2e8f0';
+      x.fillRect(iidX, baseY - 3, barW, 3);
+    }
+
+    // Non-IID bar (right)
+    const nonX = cx + gapBetweenBars / 2;
+    if (cat.noniid != null) {
+      const h = Math.max(2, Math.min(1, cat.noniid) * plotH);
+      x.fillStyle = '#d97706';
+      x.fillRect(nonX, baseY - h, barW, h);
+      x.fillStyle = '#92400e';
+      x.font = '700 8.5px Cascadia Code, monospace';
+      x.fillText(`${(cat.noniid * 100).toFixed(0)}%`, nonX + barW / 2, baseY - h - 5);
+    } else {
+      x.fillStyle = '#e2e8f0';
+      x.fillRect(nonX, baseY - 3, barW, 3);
+    }
+  });
+}
+
+// ── LIVE DIGIT SCRIBBLE & INFERENCE ─────────────────────────
+let scribbleHasInk = false;
+let isDrawing = false;
+let predictTimer = null;
+
+function initScribblePad() {
+  const pad = document.getElementById('scribbleCanvas');
+  const pCtx = pad.getContext('2d');
+  pCtx.fillStyle = '#0f172a';
+  pCtx.fillRect(0, 0, pad.width, pad.height);
+  pCtx.lineCap = 'round';
+  pCtx.lineJoin = 'round';
+  pCtx.strokeStyle = '#ffffff';
+  pCtx.lineWidth = 24;
+
+  const getPos = (ev) => {
+    const rect = pad.getBoundingClientRect();
+    const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+    return {
+      x: ((clientX - rect.left) / rect.width) * pad.width,
+      y: ((clientY - rect.top) / rect.height) * pad.height,
+    };
+  };
+
+  const startDraw = (ev) => {
+    ev.preventDefault();
+    isDrawing = true;
+    scribbleHasInk = true;
+    const pos = getPos(ev);
+    pCtx.beginPath();
+    pCtx.moveTo(pos.x, pos.y);
+    pCtx.lineTo(pos.x + 0.01, pos.y + 0.01);
+    pCtx.stroke();
+  };
+
+  const moveDraw = (ev) => {
+    if (!isDrawing) return;
+    ev.preventDefault();
+    const pos = getPos(ev);
+    pCtx.lineTo(pos.x, pos.y);
+    pCtx.stroke();
+  };
+
+  const endDraw = () => {
+    if (!isDrawing) return;
+    isDrawing = false;
+    clearTimeout(predictTimer);
+    predictTimer = setTimeout(predictScribble, 180);
+  };
+
+  pad.addEventListener('mousedown', startDraw);
+  pad.addEventListener('mousemove', moveDraw);
+  window.addEventListener('mouseup', endDraw);
+  pad.addEventListener('touchstart', startDraw, { passive: false });
+  pad.addEventListener('touchmove', moveDraw, { passive: false });
+  window.addEventListener('touchend', endDraw);
+}
+
+function clearScribble() {
+  const pad = document.getElementById('scribbleCanvas');
+  const pCtx = pad.getContext('2d');
+  pCtx.fillStyle = '#0f172a';
+  pCtx.fillRect(0, 0, pad.width, pad.height);
+
+  const prev = document.getElementById('previewCanvas');
+  const prevCtx = prev.getContext('2d');
+  prevCtx.fillStyle = '#000000';
+  prevCtx.fillRect(0, 0, 28, 28);
+
+  scribbleHasInk = false;
+  const digitBox = document.getElementById('predDigit');
+  digitBox.textContent = '--';
+  digitBox.classList.add('empty');
+  document.getElementById('predConf').textContent = 'Draw a digit on the pad';
+  document.getElementById('predNote').textContent = 'Normalized to 28x28 MNIST format and evaluated via /api/predict';
+  renderProbBars([]);
+}
+
+function extractMnist28x28() {
+  const pad = document.getElementById('scribbleCanvas');
+  const pCtx = pad.getContext('2d');
+  const img = pCtx.getImageData(0, 0, pad.width, pad.height);
+  const d = img.data;
+
+  // Find bounding box of bright white strokes
+  let minX = pad.width, minY = pad.height, maxX = -1, maxY = -1;
+  for (let y = 0; y < pad.height; y++) {
+    for (let x = 0; x < pad.width; x++) {
+      const idx = (y * pad.width + x) * 4;
+      // Background is #0f172a (15, 23, 42); stroke is white (255, 255, 255)
+      if (d[idx] > 80) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  const prev = document.getElementById('previewCanvas');
+  const prevCtx = prev.getContext('2d');
+  prevCtx.fillStyle = '#000000';
+  prevCtx.fillRect(0, 0, 28, 28);
+
+  if (maxX < minX || maxY < minY) {
+    return null;
+  }
+
+  // Scale bounding box to fit inside 20x20 centered in 28x28 (MNIST convention)
+  const bw = maxX - minX + 1;
+  const bh = maxY - minY + 1;
+  const scale = 20 / Math.max(bw, bh);
+  const targetW = Math.max(1, Math.round(bw * scale));
+  const targetH = Math.max(1, Math.round(bh * scale));
+  const dx = Math.floor((28 - targetW) / 2);
+  const dy = Math.floor((28 - targetH) / 2);
+
+  // Copy only the white ink onto an offscreen canvas with transparent/black bg
+  const tmp = document.createElement('canvas');
+  tmp.width = pad.width;
+  tmp.height = pad.height;
+  const tCtx = tmp.getContext('2d');
+  const tImg = tCtx.createImageData(pad.width, pad.height);
+  for (let i = 0; i < d.length; i += 4) {
+    const val = d[i] > 60 ? Math.min(255, Math.round(((d[i] - 15) / 240) * 255)) : 0;
+    tImg.data[i] = val;
+    tImg.data[i + 1] = val;
+    tImg.data[i + 2] = val;
+    tImg.data[i + 3] = 255;
+  }
+  tCtx.putImageData(tImg, 0, 0);
+
+  prevCtx.imageSmoothingEnabled = true;
+  prevCtx.drawImage(tmp, minX, minY, bw, bh, dx, dy, targetW, targetH);
+
+  // Center by center-of-mass inside 28x28 (matches MNIST preprocessing)
+  const raw28 = prevCtx.getImageData(0, 0, 28, 28);
+  let sumM = 0, sumX = 0, sumY = 0;
+  for (let y = 0; y < 28; y++) {
+    for (let x = 0; x < 28; x++) {
+      const m = raw28.data[(y * 28 + x) * 4] / 255.0;
+      sumM += m;
+      sumX += x * m;
+      sumY += y * m;
+    }
+  }
+  if (sumM > 0) {
+    const shiftX = Math.round(13.5 - sumX / sumM);
+    const shiftY = Math.round(13.5 - sumY / sumM);
+    if (shiftX !== 0 || shiftY !== 0) {
+      const shifted = document.createElement('canvas');
+      shifted.width = 28;
+      shifted.height = 28;
+      const sCtx = shifted.getContext('2d');
+      sCtx.fillStyle = '#000000';
+      sCtx.fillRect(0, 0, 28, 28);
+      sCtx.drawImage(prev, shiftX, shiftY);
+      prevCtx.fillStyle = '#000000';
+      prevCtx.fillRect(0, 0, 28, 28);
+      prevCtx.drawImage(shifted, 0, 0);
+    }
+  }
+
+  const out = prevCtx.getImageData(0, 0, 28, 28).data;
+  const matrix = [];
+  for (let y = 0; y < 28; y++) {
+    const row = [];
+    for (let x = 0; x < 28; x++) {
+      row.push(out[(y * 28 + x) * 4] / 255.0);
+    }
+    matrix.push(row);
+  }
+  return matrix;
+}
+
+function renderProbBars(probs, winner = -1) {
+  const container = document.getElementById('probBars');
+  let html = '';
+  for (let d = 0; d < 10; d++) {
+    const p = probs[d] != null ? probs[d] : 0;
+    const pct = (p * 100).toFixed(1);
+    const isWin = d === winner;
+    html += `
+      <div class="prob-row ${isWin ? 'winner' : ''}">
+        <span class="prob-lbl">${d}</span>
+        <div class="prob-track"><div class="prob-fill" style="width:${Math.min(100, p * 100).toFixed(1)}%"></div></div>
+        <span class="prob-pct">${probs.length ? pct + '%' : '--'}</span>
+      </div>`;
+  }
+  container.innerHTML = html;
+}
+
+async function predictScribble() {
+  if (!scribbleHasInk) return;
+  const pixels = extractMnist28x28();
+  if (!pixels) return;
+
+  if (window.location.protocol === 'file:') {
+    document.getElementById('predConf').textContent = 'Run via orchestrator.py';
+    document.getElementById('predNote').textContent = 'Live inference requires the backend server at http://127.0.0.1:8080';
+    return;
+  }
+
+  try {
+    const resp = await fetch('/api/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pixels }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      document.getElementById('predConf').textContent = 'Inference Error';
+      document.getElementById('predNote').textContent = data.error || 'Request failed';
+      return;
+    }
+    const digitBox = document.getElementById('predDigit');
+    digitBox.textContent = String(data.predicted_digit);
+    digitBox.classList.remove('empty');
+    document.getElementById('predConf').textContent = `Confidence: ${(data.confidence * 100).toFixed(2)}%`;
+    document.getElementById('predNote').textContent = `Evaluated using ${data.source || 'Global Model'}`;
+    renderProbBars(data.probabilities || [], data.predicted_digit);
+  } catch (err) {
+    document.getElementById('predConf').textContent = 'Connection Error';
+    document.getElementById('predNote').textContent = String(err);
+  }
+}
+</script>
+</body>
+</html>
