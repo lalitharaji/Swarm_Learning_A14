@@ -41,6 +41,13 @@ class Peer:
             if module.bias is not None:
                 torch.nn.init.constant_(module.bias, 0)
 
+    def reset_model(self) -> None:
+        """Re-initialize the CNN model to the shared starting weights."""
+        torch.manual_seed(42)
+        self.model = BasicCNN()
+        self.model.apply(self._init_weights)
+        logger.info("Peer %d model reset to shared initial weights", self.peer_id)
+
     def get_state_dict(self) -> dict:
         """Return a copy of the current model parameters as a plain dict."""
         return {

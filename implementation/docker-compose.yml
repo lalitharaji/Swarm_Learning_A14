@@ -1,3 +1,4 @@
+
 services:
   peer1:
     build: .
@@ -8,6 +9,8 @@ services:
       LOCAL_EPOCHS: "1"
       BATCH_SIZE: "64"
       COMMUNICATION_ROUNDS: "3"
+      ATTACK_TYPE: "none"
+      MALICIOUS_PEER_ID: "6"
     networks:
       - swarmnet
     ports:
@@ -29,6 +32,8 @@ services:
       LOCAL_EPOCHS: "1"
       BATCH_SIZE: "64"
       COMMUNICATION_ROUNDS: "3"
+      ATTACK_TYPE: "none"
+      MALICIOUS_PEER_ID: "6"
     networks:
       - swarmnet
     ports:
@@ -50,6 +55,8 @@ services:
       LOCAL_EPOCHS: "1"
       BATCH_SIZE: "64"
       COMMUNICATION_ROUNDS: "3"
+      ATTACK_TYPE: "none"
+      MALICIOUS_PEER_ID: "6"
     networks:
       - swarmnet
     ports:
@@ -71,6 +78,8 @@ services:
       LOCAL_EPOCHS: "1"
       BATCH_SIZE: "64"
       COMMUNICATION_ROUNDS: "3"
+      ATTACK_TYPE: "none"
+      MALICIOUS_PEER_ID: "6"
     networks:
       - swarmnet
     ports:
@@ -92,6 +101,8 @@ services:
       LOCAL_EPOCHS: "1"
       BATCH_SIZE: "64"
       COMMUNICATION_ROUNDS: "3"
+      ATTACK_TYPE: "none"
+      MALICIOUS_PEER_ID: "6"
     networks:
       - swarmnet
     ports:
@@ -113,6 +124,8 @@ services:
       LOCAL_EPOCHS: "1"
       BATCH_SIZE: "64"
       COMMUNICATION_ROUNDS: "3"
+      ATTACK_TYPE: "none"
+      MALICIOUS_PEER_ID: "6"
     networks:
       - swarmnet
     ports:

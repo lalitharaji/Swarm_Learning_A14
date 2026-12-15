@@ -517,6 +517,11 @@
     border-color: var(--emerald);
     box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.25);
   }
+  .p-card.is-malicious {
+    border-color: var(--crimson);
+    background: rgba(220, 38, 38, 0.04);
+    box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.22);
+  }
   .p-card[data-status="training"] { border-color: var(--amber); background: rgba(217,119,6,0.04); }
   .p-card[data-status="sending"],
   .p-card[data-status="uploaded"] { border-color: var(--cobalt); background: rgba(37,99,235,0.04); }
@@ -549,6 +554,16 @@
     padding: 1px 5px;
     border-radius: 3px;
     background: var(--emerald);
+    color: #ffffff;
+    letter-spacing: 0.04em;
+  }
+  .attacker-chip {
+    font-family: var(--mono);
+    font-size: 0.56rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: var(--crimson);
     color: #ffffff;
     letter-spacing: 0.04em;
   }
@@ -628,7 +643,8 @@
   .log-row.transfer { border-color: var(--cobalt); color: #1e40af; background: rgba(37,99,235,0.05); }
   .log-row.agg, .log-row.success { border-color: var(--emerald); color: #065f46; background: rgba(5,150,105,0.05); }
   .log-row.dist { border-color: var(--indigo); color: #3730a3; background: rgba(79,70,229,0.05); }
-  .log-row.error { border-color: var(--crimson); color: #991b1b; background: rgba(220,38,38,0.06); }
+  .log-row.error, .log-row.attack { border-color: var(--crimson); color: #991b1b; background: rgba(220,38,38,0.07); }
+  .log-row.attack { font-weight: 600; }
 
   /* ── LIVE DIGIT INFERENCE PANEL ── */
   .infer-body {
@@ -824,6 +840,76 @@
   }
   .cmp-card.iid { border-left: 4px solid var(--cobalt); }
   .cmp-card.non-iid { border-left: 4px solid var(--amber); }
+  .cmp-card.clean { border-left: 4px solid var(--emerald); }
+  .cmp-card.poison { border-left: 4px solid var(--crimson); }
+  .cmp-card.asr { border-left: 4px solid var(--indigo); }
+
+  /* ── PHASE 2 ATTACK IMPACT & CONFUSION MATRIX ── */
+  .atk-body {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 270px;
+    gap: 18px;
+    align-items: stretch;
+  }
+  @media (max-width: 900px) {
+    .atk-body { grid-template-columns: 1fr; }
+  }
+  #atkChart {
+    width: 100%;
+    height: 220px;
+    display: block;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .cm-section {
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+  .cm-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cm-head span {
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .cm-head small {
+    font-size: 0.71rem;
+    color: var(--muted);
+  }
+  .cm-grid {
+    display: grid;
+    grid-template-columns: 36px repeat(10, 1fr);
+    gap: 3px;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+  }
+  .cm-hdr {
+    text-align: center;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 4px 2px;
+  }
+  .cm-cell {
+    text-align: center;
+    padding: 5px 2px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 600;
+  }
   .cmp-card .lbl {
     font-family: var(--mono);
     font-size: 0.68rem;
@@ -871,11 +957,25 @@
       <button class="seg-btn" id="btnIid" onclick="selectStrategy('iid')">IID</button>
       <button class="seg-btn active" id="btnNoniid" onclick="selectStrategy('non_iid')">NON-IID</button>
     </div>
+    <select id="selAttack" class="ctrl-select" aria-label="Poisoning Attack Type" onchange="onAttackControlChange()">
+      <option value="none" selected>Without Attack (Clean)</option>
+      <option value="label_flipping">Label Flipping (d→d+1)</option>
+      <option value="sign_flipping">Sign Flipping (-ΔW)</option>
+    </select>
+    <select id="selAttacker" class="ctrl-select" aria-label="Malicious Peer" onchange="onAttackControlChange()" style="display:none">
+      <option value="1">Attacker: P01</option>
+      <option value="2">Attacker: P02</option>
+      <option value="3">Attacker: P03</option>
+      <option value="4">Attacker: P04</option>
+      <option value="5">Attacker: P05</option>
+      <option value="6" selected>Attacker: P06</option>
+    </select>
     <select id="selRounds" class="ctrl-select" aria-label="Communication Rounds" onchange="renderRoundRobinQueue()">
       <option value="3" selected>3 Rounds</option>
       <option value="5">5 Rounds</option>
       <option value="8">8 Rounds</option>
       <option value="10">10 Rounds</option>
+      <option value="20">20 Rounds</option>
     </select>
     <button class="run-btn" id="runBtn" onclick="triggerRun()">Start Training</button>
   </div>
@@ -895,6 +995,7 @@
   </div>
   <div class="round-meta">
     <span>MODE: <strong id="metaStrategy">NON_IID</strong></span>
+    <span>ATTACK: <strong id="metaAttack">NONE</strong></span>
     <span>ROUND: <strong id="metaRound">0 / 3</strong></span>
     <span>LEADER: <strong id="metaLeader" class="leader-text">--</strong></span>
     <span>PHASE: <strong id="metaPhase">Standby</strong></span>
@@ -921,9 +1022,9 @@
         <div class="canvas-legend">
           <div class="leg"><i style="background:#059669"></i>Rotating Leader / Verified</div>
           <div class="leg"><i style="background:#d97706"></i>Local Training</div>
-          <div class="leg"><i style="background:#2563eb"></i>P2P Weight Upload (GET /model)</div>
+          <div class="leg"><i style="background:#2563eb"></i>Honest Upload (GET /model)</div>
           <div class="leg"><i style="background:#4f46e5"></i>Leader Broadcast (POST /model)</div>
-          <div class="leg"><i style="background:#dc2626"></i>Fault</div>
+          <div class="leg"><i style="background:#dc2626"></i>Malicious Peer / Poisoned ΔW</div>
         </div>
       </div>
     </div>
@@ -996,7 +1097,42 @@
       </div>
     </div>
 
-    <!-- FOURTH PANEL: IID vs NON-IID COMPARISON BAR GRAPH -->
+    <!-- FOURTH PANEL: PHASE 2 POISONING ATTACK IMPACT (WITHOUT ATTACK vs WITH ATTACK) -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Phase 2 · Without Attack vs With Attack (Label &amp; Sign Flipping)</span>
+        <span class="panel-sub">Compare Clean Baseline (no attacker) against Label Flipping and Sign Flipping on Peer 06</span>
+      </div>
+      <div class="atk-body">
+        <canvas id="atkChart"></canvas>
+        <div class="cmp-summary">
+          <div class="cmp-card clean">
+            <div class="lbl">Without Attack (Clean)</div>
+            <div class="val" id="atkCleanVal">--</div>
+            <div class="sub" id="atkCleanSub">Run "Without Attack (Clean)" first</div>
+          </div>
+          <div class="cmp-card poison">
+            <div class="lbl" id="atkActiveLbl">Latest Attack Accuracy</div>
+            <div class="val" id="atkPoisonVal">--</div>
+            <div class="sub" id="atkDropSub">Accuracy drop vs baseline: --</div>
+          </div>
+          <div class="cmp-card asr">
+            <div class="lbl">Attack Success Rate (ASR)</div>
+            <div class="val" id="atkAsrVal">--</div>
+            <div class="sub" id="atkAsrSub">Targeted d→(d+1)%10 or error rate</div>
+          </div>
+        </div>
+      </div>
+      <div class="cm-section">
+        <div class="cm-head">
+          <span>10×10 MNIST Test Confusion Matrix (True Row vs Predicted Col)</span>
+          <small id="cmNote">Run training to inspect correct diagonal (green) vs poisoned misclassifications (red)</small>
+        </div>
+        <div class="cm-grid" id="confMatrix"></div>
+      </div>
+    </div>
+
+    <!-- FIFTH PANEL: IID vs NON-IID COMPARISON BAR GRAPH -->
     <div class="panel">
       <div class="panel-header">
         <span class="panel-title">IID vs Non-IID Comparison (Bar Graph)</span>
@@ -1075,6 +1211,12 @@ const STATUS_COLORS = {
   error: '#dc2626',
 };
 
+const ATTACK_META = {
+  none: { label: 'CLEAN', short: 'NONE', color: '#059669', rule: 'LOCAL ONLY' },
+  label_flipping: { label: 'LABEL FLIP', short: 'LABEL FLIP', color: '#dc2626', rule: 'FLIP: d→(d+1)%10' },
+  sign_flipping: { label: 'SIGN FLIP', short: 'SIGN FLIP', color: '#ea580c', rule: 'UPDATE: -ΔW' },
+};
+
 const appState = {
   connected: false,
   running: false,
@@ -1083,12 +1225,19 @@ const appState = {
   round: 0,
   total_rounds: 3,
   strategy: 'non_iid',
+  attack_type: 'none',
+  malicious_peer_id: null,
   leader_id: null,
   peers: {},
   accuracy_history: [],
   comparison: {
     iid: { rounds: [], final_test_accuracy: null },
     non_iid: { rounds: [], final_test_accuracy: null },
+  },
+  attack_comparison: {
+    none: { rounds: [], final_test_accuracy: null, asr: null, confusion_matrix: null },
+    label_flipping: { rounds: [], final_test_accuracy: null, asr: null, confusion_matrix: null },
+    sign_flipping: { rounds: [], final_test_accuracy: null, asr: null, confusion_matrix: null },
   },
   final_evaluation: null,
   packetsTransferred: 0,
@@ -1104,6 +1253,9 @@ for (let i = 1; i <= NUM_PEERS; i++) {
     params: 0,
     verified: false,
     is_leader: false,
+    is_malicious: false,
+    attack_type: 'none',
+    update_norm: null,
     strategy: 'non_iid',
   };
 }
@@ -1155,14 +1307,15 @@ function resizeCanvases() {
   cCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
   renderChart();
+  renderAttackChart();
   renderComparisonChart();
 }
 window.addEventListener('resize', resizeCanvases);
 
-function spawnTransferStream(fromPeer, toPeer, label) {
+function spawnTransferStream(fromPeer, toPeer, label, isMalicious = false) {
   if (!nodePos[fromPeer] || !nodePos[toPeer] || fromPeer === toPeer) return;
   const isToLeader = toPeer === appState.leader_id;
-  const color = isToLeader ? '#2563eb' : '#4f46e5';
+  const color = isMalicious ? '#dc2626' : (isToLeader ? '#2563eb' : '#4f46e5');
   const count = 14;
 
   for (let i = 0; i < count; i++) {
@@ -1249,15 +1402,16 @@ function renderNetCanvas(t) {
       const otherPeer = leaderId === i ? appState.peers[j] : leaderId === j ? appState.peers[i] : null;
       const otherStatus = otherPeer ? otherPeer.status : 'idle';
       const activeTransfer = involvesLeader && (otherStatus === 'sending' || otherStatus === 'receiving');
+      const otherIsMal = otherPeer && (otherPeer.is_malicious || (appState.attack_type !== 'none' && otherPeer.id === appState.malicious_peer_id));
 
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
       if (activeTransfer) {
-        ctx.strokeStyle = otherStatus === 'sending' ? '#2563eb' : '#4f46e5';
-        ctx.globalAlpha = 0.72;
-        ctx.lineWidth = 2.1;
+        ctx.strokeStyle = (otherStatus === 'sending' && otherIsMal) ? '#dc2626' : (otherStatus === 'sending' ? '#2563eb' : '#4f46e5');
+        ctx.globalAlpha = 0.78;
+        ctx.lineWidth = otherIsMal ? 2.6 : 2.1;
         ctx.setLineDash([6, 8]);
         ctx.lineDashOffset = (otherStatus === 'sending' ? -1 : 1) * t * 44;
       } else if (involvesLeader) {
@@ -1279,7 +1433,7 @@ function renderNetCanvas(t) {
         const mx = (src.x + dst.x) * 0.5 + Math.cos(ang) * 14;
         const my = (src.y + dst.y) * 0.5 + Math.sin(ang) * 14;
         ctx.setLineDash([]);
-        ctx.fillStyle = appState.phase === 'collect' ? '#2563eb' : '#4f46e5';
+        ctx.fillStyle = (appState.phase === 'collect' && otherIsMal) ? '#dc2626' : (appState.phase === 'collect' ? '#2563eb' : '#4f46e5');
         ctx.globalAlpha = 0.85;
         ctx.beginPath();
         ctx.moveTo(mx + Math.cos(ang) * 6, my + Math.sin(ang) * 6);
@@ -1376,14 +1530,15 @@ function renderNetCanvas(t) {
     const peer = appState.peers[i] || { id: i, status: 'idle', accuracy: null, strategy: appState.strategy };
     const st = peer.status || 'idle';
     const isLeader = i === leaderId;
-    const color = isLeader && st === 'aggregating' ? '#059669' : (STATUS_COLORS[st] || '#94a3b8');
+    const isMalicious = !!(peer.is_malicious || (appState.attack_type !== 'none' && i === appState.malicious_peer_id));
+    const color = isMalicious ? '#dc2626' : (isLeader && st === 'aggregating' ? '#059669' : (STATUS_COLORS[st] || '#94a3b8'));
     nodeEnergy[i] *= 0.92;
 
     ctx.save();
-    if (st !== 'idle' || isLeader || nodeEnergy[i] > 0.05) {
-      const gR = (isLeader ? 48 : 42) + nodeEnergy[i] * 12;
+    if (st !== 'idle' || isLeader || isMalicious || nodeEnergy[i] > 0.05) {
+      const gR = (isLeader || isMalicious ? 48 : 42) + nodeEnergy[i] * 12;
       const ng = ctx.createRadialGradient(pos.x, pos.y, 14, pos.x, pos.y, gR);
-      ng.addColorStop(0, (isLeader ? '#059669' : color) + '28');
+      ng.addColorStop(0, (isMalicious ? '#dc2626' : (isLeader ? '#059669' : color)) + '2c');
       ng.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = ng;
       ctx.beginPath();
@@ -1391,31 +1546,53 @@ function renderNetCanvas(t) {
       ctx.fill();
     }
 
+    // Pulsing warning ring for Malicious Peer
+    if (isMalicious) {
+      const pulse = 36 + Math.sin(t * 4.5) * 2.5;
+      ctx.beginPath();
+      ctx.setLineDash([4, 4]);
+      ctx.arc(pos.x, pos.y, pulse, -t * 1.5, -t * 1.5 + Math.PI * 2);
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
     // Rotating ring on Leader Node (or sweeping arc while training)
     if (isLeader) {
       ctx.beginPath();
       ctx.arc(pos.x, pos.y, 37, leaderSpin, leaderSpin + Math.PI * 1.45);
-      ctx.strokeStyle = '#059669';
+      ctx.strokeStyle = isMalicious ? '#dc2626' : '#059669';
       ctx.lineWidth = 2.4;
       ctx.stroke();
     } else if (st === 'training') {
       ctx.beginPath();
       ctx.arc(pos.x, pos.y, 35, t * 3.4, t * 3.4 + Math.PI * 1.2);
-      ctx.strokeStyle = '#d97706';
+      ctx.strokeStyle = isMalicious ? '#dc2626' : '#d97706';
       ctx.lineWidth = 2.5;
       ctx.stroke();
     }
 
     ctx.beginPath();
     ctx.arc(pos.x, pos.y, 29, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = isMalicious ? '#fef2f2' : '#ffffff';
     ctx.fill();
-    ctx.strokeStyle = isLeader ? '#059669' : color;
-    ctx.lineWidth = isLeader ? 2.8 : 2.2;
+    ctx.strokeStyle = isMalicious ? '#dc2626' : (isLeader ? '#059669' : color);
+    ctx.lineWidth = (isLeader || isMalicious) ? 2.8 : 2.2;
     ctx.stroke();
 
-    // Leader pill above node
-    if (isLeader) {
+    // Leader / Attacker pill above node
+    if (isLeader && isMalicious) {
+      const warnLabel = '⚠ COMPROMISED LEADER';
+      const pillW = warnLabel.length * 6.0 + 14;
+      drawRoundedRect(ctx, pos.x - pillW / 2, pos.y - 48, pillW, 15, 4);
+      ctx.fillStyle = '#dc2626';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 8.5px Cascadia Code, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(warnLabel, pos.x, pos.y - 37.5);
+    } else if (isLeader) {
       const leaderLabel = appState.phase === 'collect'
         ? 'LEADER · COLLECT'
         : appState.phase === 'aggregate'
@@ -1429,6 +1606,18 @@ function renderNetCanvas(t) {
       ctx.font = '700 8.5px Cascadia Code, monospace';
       ctx.textAlign = 'center';
       ctx.fillText(leaderLabel, pos.x, pos.y - 36.5);
+    } else if (isMalicious) {
+      const atkKey = (peer.attack_type && peer.attack_type !== 'none') ? peer.attack_type : appState.attack_type;
+      const atkShort = (ATTACK_META[atkKey] && ATTACK_META[atkKey].short) || 'ATTACKER';
+      const malLabel = `ATTACKER · ${atkShort}`;
+      const pillW = malLabel.length * 5.9 + 14;
+      drawRoundedRect(ctx, pos.x - pillW / 2, pos.y - 47, pillW, 15, 4);
+      ctx.fillStyle = '#dc2626';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 8.2px Cascadia Code, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(malLabel, pos.x, pos.y - 36.5);
     }
 
     ctx.textAlign = 'center';
@@ -1498,8 +1687,9 @@ function renderContainerMesh(t) {
     const peer = appState.peers[pid] || { status: 'idle' };
     const st = peer.status || 'idle';
     const isLeader = pid === leaderId;
-    const active = st === 'sending' || st === 'receiving' || isLeader;
-    const col = isLeader ? '#059669' : (STATUS_COLORS[st] || '#94a3b8');
+    const isMalicious = !!(peer.is_malicious || (appState.attack_type !== 'none' && pid === appState.malicious_peer_id));
+    const active = st === 'sending' || st === 'receiving' || isLeader || isMalicious;
+    const col = isMalicious ? '#dc2626' : (isLeader ? '#059669' : (STATUS_COLORS[st] || '#94a3b8'));
 
     cCtx.save();
     cCtx.beginPath();
@@ -1521,13 +1711,24 @@ function renderContainerMesh(t) {
     const peer = appState.peers[pid] || { status: 'idle', strategy: appState.strategy };
     const st = peer.status || 'idle';
     const isLeader = pid === leaderId;
-    const col = isLeader ? '#059669' : (STATUS_COLORS[st] || '#94a3b8');
+    const isMalicious = !!(peer.is_malicious || (appState.attack_type !== 'none' && pid === appState.malicious_peer_id));
+    const atkKey = (peer.attack_type && peer.attack_type !== 'none') ? peer.attack_type : appState.attack_type;
+    const atkInfo = ATTACK_META[atkKey] || ATTACK_META.none;
+    const col = isMalicious ? '#dc2626' : (isLeader ? '#059669' : (STATUS_COLORS[st] || '#94a3b8'));
     const shard = (peer.strategy || appState.strategy) === 'non_iid'
       ? `MNIST: [${NON_IID_SHARDS[pid]}]`
       : 'MNIST: 10k IID';
 
     cCtx.save();
-    if (isLeader) {
+    if (isLeader && isMalicious) {
+      drawRoundedRect(cCtx, ct.cx - 42, ct.y - 17, 84, 14, 4);
+      cCtx.fillStyle = '#dc2626';
+      cCtx.fill();
+      cCtx.fillStyle = '#ffffff';
+      cCtx.font = '700 7.5px Cascadia Code, monospace';
+      cCtx.textAlign = 'center';
+      cCtx.fillText('⚠ BAD LEADER', ct.cx, ct.y - 7);
+    } else if (isLeader) {
       drawRoundedRect(cCtx, ct.cx - 30, ct.y - 17, 60, 14, 4);
       cCtx.fillStyle = '#059669';
       cCtx.fill();
@@ -1535,22 +1736,30 @@ function renderContainerMesh(t) {
       cCtx.font = '700 8px Cascadia Code, monospace';
       cCtx.textAlign = 'center';
       cCtx.fillText('LEADER', ct.cx, ct.y - 7);
+    } else if (isMalicious) {
+      drawRoundedRect(cCtx, ct.cx - 34, ct.y - 17, 68, 14, 4);
+      cCtx.fillStyle = '#dc2626';
+      cCtx.fill();
+      cCtx.fillStyle = '#ffffff';
+      cCtx.font = '700 7.8px Cascadia Code, monospace';
+      cCtx.textAlign = 'center';
+      cCtx.fillText('ATTACKER', ct.cx, ct.y - 7);
     }
 
     drawRoundedRect(cCtx, ct.x, ct.y, boxW, boxH, 8);
-    cCtx.fillStyle = '#ffffff';
+    cCtx.fillStyle = isMalicious ? '#fffafa' : '#ffffff';
     cCtx.fill();
-    cCtx.setLineDash(isLeader ? [] : [4, 3]);
-    cCtx.strokeStyle = isLeader || st !== 'idle' ? col : '#94a3b8';
-    cCtx.lineWidth = isLeader ? 2.2 : (st !== 'idle' ? 1.8 : 1.2);
+    cCtx.setLineDash((isLeader || isMalicious) ? [] : [4, 3]);
+    cCtx.strokeStyle = (isLeader || isMalicious || st !== 'idle') ? col : '#94a3b8';
+    cCtx.lineWidth = (isLeader || isMalicious) ? 2.2 : (st !== 'idle' ? 1.8 : 1.2);
     cCtx.stroke();
     cCtx.setLineDash([]);
 
     // Container header bar
-    cCtx.fillStyle = isLeader ? '#ecfdf5' : '#f1f5f9';
+    cCtx.fillStyle = isMalicious ? '#fee2e2' : (isLeader ? '#ecfdf5' : '#f1f5f9');
     drawRoundedRect(cCtx, ct.x + 1, ct.y + 1, boxW - 2, 22, 6);
     cCtx.fill();
-    cCtx.fillStyle = '#0f172a';
+    cCtx.fillStyle = isMalicious ? '#991b1b' : '#0f172a';
     cCtx.font = '700 9.5px Cascadia Code, monospace';
     cCtx.textAlign = 'center';
     cCtx.fillText(`swarm-peer-${pid}`, ct.cx, ct.y + 15);
@@ -1562,31 +1771,31 @@ function renderContainerMesh(t) {
 
     // Inner FastAPI + CNN box
     drawRoundedRect(cCtx, ct.x + 8, ct.y + 42, boxW - 16, 36, 5);
-    cCtx.fillStyle = st !== 'idle' ? col + '16' : '#f8fafc';
+    cCtx.fillStyle = isMalicious ? 'rgba(220,38,38,0.08)' : (st !== 'idle' ? col + '16' : '#f8fafc');
     cCtx.fill();
-    cCtx.strokeStyle = st !== 'idle' ? col : '#cbd5e1';
+    cCtx.strokeStyle = isMalicious ? '#dc2626' : (st !== 'idle' ? col : '#cbd5e1');
     cCtx.lineWidth = 1;
     cCtx.stroke();
-    cCtx.fillStyle = '#0f172a';
+    cCtx.fillStyle = isMalicious ? '#991b1b' : '#0f172a';
     cCtx.font = '600 9px Inter, sans-serif';
-    cCtx.fillText(isLeader ? 'Leader: FedAvg' : 'FastAPI + CNN', ct.cx, ct.y + 57);
-    cCtx.fillStyle = '#64748b';
+    cCtx.fillText(isMalicious ? atkInfo.label : (isLeader ? 'Leader: FedAvg' : 'FastAPI + CNN'), ct.cx, ct.y + 57);
+    cCtx.fillStyle = isMalicious ? '#b91c1c' : '#64748b';
     cCtx.font = '600 7.5px Cascadia Code, monospace';
-    cCtx.fillText(isLeader ? 'Aggregates Round' : 'Local Trainer', ct.cx, ct.y + 70);
+    cCtx.fillText(isMalicious ? 'Poisoning Peer' : (isLeader ? 'Aggregates Round' : 'Local Trainer'), ct.cx, ct.y + 70);
 
     // Private Data Lock box inside container
     drawRoundedRect(cCtx, ct.x + 8, ct.y + 84, boxW - 16, 42, 5);
-    cCtx.fillStyle = '#fffbeb';
+    cCtx.fillStyle = isMalicious ? '#fef2f2' : '#fffbeb';
     cCtx.fill();
-    cCtx.strokeStyle = '#fcd34d';
+    cCtx.strokeStyle = isMalicious ? '#fca5a5' : '#fcd34d';
     cCtx.lineWidth = 1;
     cCtx.stroke();
-    cCtx.fillStyle = '#92400e';
+    cCtx.fillStyle = isMalicious ? '#991b1b' : '#92400e';
     cCtx.font = '700 8.5px Cascadia Code, monospace';
     cCtx.fillText(shard, ct.cx, ct.y + 101);
-    cCtx.font = '600 7.5px Cascadia Code, monospace';
-    cCtx.fillStyle = '#b45309';
-    cCtx.fillText('LOCAL ONLY', ct.cx, ct.y + 116);
+    cCtx.font = '700 7.3px Cascadia Code, monospace';
+    cCtx.fillStyle = isMalicious ? '#dc2626' : '#b45309';
+    cCtx.fillText(isMalicious ? atkInfo.rule : 'LOCAL ONLY', ct.cx, ct.y + 116);
     cCtx.restore();
   });
 
@@ -1654,17 +1863,19 @@ function renderPeers() {
     const pct = p.accuracy != null ? (p.accuracy * 100).toFixed(1) + '%' : '--';
     const barW = p.accuracy != null ? Math.min(100, Math.max(0, p.accuracy * 100)) : 0;
     const shard = (p.strategy || appState.strategy) === 'non_iid' ? `Digits ${NON_IID_SHARDS[i]}` : 'IID · 10k';
+    const normStr = p.update_norm != null ? ` · ||ΔW|| ${p.update_norm.toFixed(1)}` : '';
     const isLeader = i === appState.leader_id;
+    const isMalicious = !!(p.is_malicious || (appState.attack_type !== 'none' && i === appState.malicious_peer_id));
 
     grid.innerHTML += `
-      <div class="p-card ${isLeader ? 'is-leader' : ''}" data-status="${p.status || 'idle'}">
+      <div class="p-card ${isLeader ? 'is-leader' : ''} ${isMalicious ? 'is-malicious' : ''}" data-status="${p.status || 'idle'}">
         <div class="p-top">
-          <span class="p-id">PEER 0${i} ${isLeader ? '<span class="leader-chip">LEADER</span>' : ''}</span>
+          <span class="p-id">PEER 0${i} ${isLeader ? '<span class="leader-chip">LEADER</span>' : ''}${isMalicious ? '<span class="attacker-chip">ATTACKER</span>' : ''}</span>
           <span class="p-tag">${p.status || 'idle'}</span>
         </div>
         <div class="p-metrics">
           <span class="p-acc">${pct}</span>
-          <span class="p-shards">${shard}</span>
+          <span class="p-shards">${shard}${normStr}</span>
         </div>
         <div class="p-bar"><div style="width:${barW}%"></div></div>
       </div>`;
@@ -1676,6 +1887,17 @@ function renderPeers() {
 
 function renderMeta() {
   document.getElementById('metaStrategy').textContent = (appState.strategy || 'non_iid').toUpperCase();
+  const atkEl = document.getElementById('metaAttack');
+  if (atkEl) {
+    const atk = appState.attack_type || 'none';
+    if (atk === 'none') {
+      atkEl.textContent = 'NONE';
+      atkEl.style.color = '#059669';
+    } else {
+      atkEl.textContent = `${atk.toUpperCase()} (P0${appState.malicious_peer_id || 6})`;
+      atkEl.style.color = '#dc2626';
+    }
+  }
   document.getElementById('metaRound').textContent = `${appState.round} / ${appState.total_rounds}`;
   document.getElementById('metaLeader').textContent = appState.leader_id ? `PEER 0${appState.leader_id}` : '--';
   document.getElementById('metaPhase').textContent = appState.phase_label || 'Standby';
@@ -1683,6 +1905,21 @@ function renderMeta() {
   const runBtn = document.getElementById('runBtn');
   runBtn.disabled = !!appState.running;
   runBtn.textContent = appState.running ? 'Training Running...' : 'Start Training';
+
+  const selAttack = document.getElementById('selAttack');
+  const selAttacker = document.getElementById('selAttacker');
+  const atkMode = appState.attack_type || 'none';
+  if (selAttack && !appState.running) {
+    selAttack.value = atkMode;
+  }
+  if (selAttacker && !appState.running && appState.malicious_peer_id) {
+    selAttacker.value = String(appState.malicious_peer_id);
+  }
+  if (selAttack) selAttack.disabled = !!appState.running;
+  if (selAttacker) {
+    selAttacker.style.display = atkMode === 'none' ? 'none' : '';
+    selAttacker.disabled = !!appState.running || atkMode === 'none';
+  }
 
   document.getElementById('btnIid').classList.toggle('active', appState.strategy === 'iid');
   document.getElementById('btnNoniid').classList.toggle('active', appState.strategy === 'non_iid');
@@ -1837,6 +2074,8 @@ function connectSSE() {
     renderMeta();
     renderPeers();
     renderChart();
+    renderAttackChart();
+    renderConfusionMatrix();
     renderComparisonChart();
   });
 
@@ -1852,6 +2091,10 @@ function connectSSE() {
       spawnWave(appState.leader_id, '#059669');
     }
     renderMeta();
+    if (patch.final_evaluation) {
+      renderAttackChart();
+      renderConfusionMatrix();
+    }
   });
 
   es.addEventListener('peer', (ev) => {
@@ -1859,7 +2102,7 @@ function connectSSE() {
     const prev = appState.peers[peer.id] || {};
     appState.peers[peer.id] = peer;
     if (peer.status === 'trained' && prev.status !== 'trained') {
-      spawnWave(peer.id, '#d97706');
+      spawnWave(peer.id, peer.is_malicious ? '#dc2626' : '#d97706');
     } else if (peer.status === 'verified' && prev.status !== 'verified') {
       spawnWave(peer.id, '#059669');
     }
@@ -1868,7 +2111,7 @@ function connectSSE() {
 
   es.addEventListener('transfer', (ev) => {
     const tr = JSON.parse(ev.data);
-    spawnTransferStream(tr.from_peer, tr.to_peer, tr.label);
+    spawnTransferStream(tr.from_peer, tr.to_peer, tr.label, !!tr.is_malicious);
   });
 
   es.addEventListener('chart', (ev) => {
@@ -1880,6 +2123,12 @@ function connectSSE() {
   es.addEventListener('comparison', (ev) => {
     appState.comparison = JSON.parse(ev.data);
     renderComparisonChart();
+  });
+
+  es.addEventListener('attack_comparison', (ev) => {
+    appState.attack_comparison = JSON.parse(ev.data);
+    renderAttackChart();
+    renderConfusionMatrix();
   });
 
   es.addEventListener('log', (ev) => {
@@ -1898,6 +2147,27 @@ function selectStrategy(strategy) {
   renderPeers();
 }
 
+function onAttackControlChange() {
+  if (appState.running) return;
+  const atk = document.getElementById('selAttack').value;
+  const attackerSel = document.getElementById('selAttacker');
+  const attacker = atk === 'none' ? null : (parseInt(attackerSel.value, 10) || 6);
+  if (atk !== 'none' && attackerSel && !attackerSel.value) {
+    attackerSel.value = '6';
+  }
+  appState.attack_type = atk;
+  appState.malicious_peer_id = attacker;
+  for (let i = 1; i <= NUM_PEERS; i++) {
+    if (appState.peers[i]) {
+      const isMal = (atk !== 'none' && i === attacker);
+      appState.peers[i].is_malicious = isMal;
+      appState.peers[i].attack_type = isMal ? atk : 'none';
+    }
+  }
+  renderMeta();
+  renderPeers();
+}
+
 async function triggerRun() {
   if (appState.running) return;
   if (window.location.protocol === 'file:') {
@@ -1905,13 +2175,22 @@ async function triggerRun() {
     return;
   }
   const rounds = parseInt(document.getElementById('selRounds').value, 10) || 3;
+  const attack_type = document.getElementById('selAttack').value || 'none';
+  const malicious_peer_id = attack_type === 'none' ? null : (parseInt(document.getElementById('selAttacker').value, 10) || 6);
+  appState.attack_type = attack_type;
+  appState.malicious_peer_id = malicious_peer_id;
   appState.packetsTransferred = 0;
   document.getElementById('hudPackets').textContent = '0 PKTS';
   try {
     const resp = await fetch('/api/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ strategy: appState.strategy, rounds }),
+      body: JSON.stringify({
+        strategy: appState.strategy,
+        rounds,
+        attack_type,
+        malicious_peer_id,
+      }),
     });
     if (!resp.ok) {
       const err = await resp.json();
@@ -1927,12 +2206,211 @@ window.addEventListener('load', () => {
   renderMeta();
   renderPeers();
   renderChart();
+  renderAttackChart();
+  renderConfusionMatrix();
   renderComparisonChart();
   initScribblePad();
   renderProbBars([]);
   connectSSE();
   requestAnimationFrame(renderLoop);
 });
+
+function renderAttackChart() {
+  const ac = appState.attack_comparison || {};
+  const series = [
+    { key: 'none', label: 'Without Attack', color: '#059669' },
+    { key: 'label_flipping', label: 'Label Flipping', color: '#dc2626' },
+    { key: 'sign_flipping', label: 'Sign Flipping', color: '#ea580c' },
+  ];
+
+  const cleanData = ac.none || {};
+  const cleanAcc = cleanData.final_test_accuracy;
+  document.getElementById('atkCleanVal').textContent = cleanAcc != null ? `${(cleanAcc * 100).toFixed(2)}%` : '--';
+  document.getElementById('atkCleanSub').textContent = (cleanData.rounds && cleanData.rounds.length)
+    ? `${cleanData.rounds.length} round(s) · ${((cleanData.strategy || appState.strategy)).toUpperCase()}`
+    : 'Run "Without Attack (Clean)" first';
+
+  const curAtk = appState.attack_type !== 'none' ? appState.attack_type : 'label_flipping';
+  const activeSeries = ac[curAtk] && ac[curAtk].final_test_accuracy != null
+    ? { key: curAtk, data: ac[curAtk] }
+    : series.slice(1).map((s) => ({ key: s.key, data: ac[s.key] })).find((x) => x.data && x.data.final_test_accuracy != null);
+
+  if (activeSeries && activeSeries.data && activeSeries.data.final_test_accuracy != null) {
+    const pAcc = activeSeries.data.final_test_accuracy;
+    const labelName = (ATTACK_META[activeSeries.key] && ATTACK_META[activeSeries.key].label) || activeSeries.key;
+    document.getElementById('atkActiveLbl').textContent = `${labelName} Accuracy`;
+    document.getElementById('atkPoisonVal').textContent = `${(pAcc * 100).toFixed(2)}%`;
+    if (cleanAcc != null) {
+      const drop = (cleanAcc - pAcc) * 100;
+      document.getElementById('atkDropSub').textContent = `Drop vs Clean: ${drop >= 0 ? '-' : '+'}${Math.abs(drop).toFixed(2)}%`;
+    } else {
+      document.getElementById('atkDropSub').textContent = 'Run Clean Baseline to measure drop';
+    }
+    const asr = activeSeries.data.asr;
+    document.getElementById('atkAsrVal').textContent = asr != null ? `${(asr * 100).toFixed(2)}%` : '--';
+    const pairNote = activeSeries.key === 'label_flipping' && activeSeries.data.targeted_pair
+      ? `Top flip ${activeSeries.data.targeted_pair}: ${((activeSeries.data.targeted_pair_rate || 0) * 100).toFixed(1)}%`
+      : 'Global test error rate under attack';
+    document.getElementById('atkAsrSub').textContent = pairNote;
+  } else {
+    document.getElementById('atkActiveLbl').textContent = 'Latest Attack Accuracy';
+    document.getElementById('atkPoisonVal').textContent = '--';
+    document.getElementById('atkDropSub').textContent = 'Run any attack to measure drop';
+    document.getElementById('atkAsrVal').textContent = '--';
+    document.getElementById('atkAsrSub').textContent = 'Targeted d→(d+1)%10 or error rate';
+  }
+
+  const c = document.getElementById('atkChart');
+  if (!c) return;
+  const x = c.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = c.clientWidth || 500;
+  const ch = c.clientHeight || 220;
+  c.width = cw * dpr;
+  c.height = ch * dpr;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.clearRect(0, 0, cw, ch);
+
+  const padL = 42, padR = 16, padT = 32, padB = 30;
+  const plotW = cw - padL - padR;
+  const plotH = ch - padT - padB;
+
+  x.font = '600 9.5px Cascadia Code, monospace';
+  [0, 0.25, 0.5, 0.75, 1.0].forEach((val) => {
+    const y = padT + plotH - val * plotH;
+    x.strokeStyle = '#e2e8f0';
+    x.lineWidth = 1;
+    x.beginPath();
+    x.moveTo(padL, y);
+    x.lineTo(padL + plotW, y);
+    x.stroke();
+    x.fillStyle = '#64748b';
+    x.textAlign = 'right';
+    x.fillText(`${Math.round(val * 100)}%`, padL - 6, y + 3);
+  });
+
+  // Legend along top
+  let lx = padL;
+  x.textAlign = 'left';
+  series.forEach((s) => {
+    x.fillStyle = s.color;
+    x.fillRect(lx, 9, 10, 8);
+    x.fillStyle = '#0f172a';
+    x.fillText(s.label, lx + 14, 16);
+    lx += s.label.length * 6.5 + 26;
+  });
+
+  const recorded = series.filter((s) => {
+    const d = ac[s.key];
+    return d && ((d.rounds && d.rounds.length) || d.final_test_accuracy != null);
+  });
+
+  if (recorded.length === 0) {
+    x.fillStyle = '#64748b';
+    x.font = '11px Cascadia Code, monospace';
+    x.textAlign = 'center';
+    x.fillText('Run "Without Attack (Clean)" and then Label or Sign Flipping to compare', padL + plotW / 2, padT + plotH / 2);
+    return;
+  }
+
+  let maxR = 3;
+  recorded.forEach((s) => {
+    const r = ac[s.key].rounds || [];
+    if (r.length) maxR = Math.max(maxR, r[r.length - 1].round);
+  });
+
+  const cats = [];
+  for (let r = 1; r <= maxR; r++) cats.push({ label: `R${r}`, round: r });
+  cats.push({ label: 'FINAL', round: null });
+
+  const groupW = plotW / cats.length;
+  const barW = Math.min(24, Math.max(8, (groupW * 0.72) / recorded.length));
+  const gap = Math.max(2, barW * 0.16);
+  const totalGroupBarsW = recorded.length * barW + (recorded.length - 1) * gap;
+
+  cats.forEach((cat, cIdx) => {
+    const cx = padL + cIdx * groupW + groupW / 2;
+    const baseY = padT + plotH;
+
+    x.fillStyle = cat.label === 'FINAL' ? '#0f172a' : '#64748b';
+    x.font = cat.label === 'FINAL' ? '700 9.5px Cascadia Code, monospace' : '600 9.5px Cascadia Code, monospace';
+    x.textAlign = 'center';
+    x.fillText(cat.label, cx, baseY + 16);
+
+    recorded.forEach((s, sIdx) => {
+      const d = ac[s.key];
+      let val = null;
+      if (cat.round == null) {
+        val = d.final_test_accuracy;
+      } else {
+        const pt = (d.rounds || []).find((p) => p.round === cat.round);
+        val = pt ? pt.accuracy : null;
+      }
+      const bx = cx - totalGroupBarsW / 2 + sIdx * (barW + gap);
+      if (val != null) {
+        const h = Math.max(2, Math.min(1, val) * plotH);
+        x.fillStyle = s.color;
+        x.fillRect(bx, baseY - h, barW, h);
+        x.fillStyle = '#0f172a';
+        x.font = '700 8px Cascadia Code, monospace';
+        x.fillText(`${(val * 100).toFixed(0)}%`, bx + barW / 2, baseY - h - 4);
+      } else {
+        x.fillStyle = '#e2e8f0';
+        x.fillRect(bx, baseY - 3, barW, 3);
+      }
+    });
+  });
+}
+
+function renderConfusionMatrix() {
+  const grid = document.getElementById('confMatrix');
+  const note = document.getElementById('cmNote');
+  if (!grid) return;
+
+  const fe = appState.final_evaluation;
+  const cm = fe && fe.confusion_matrix ? fe.confusion_matrix : null;
+
+  if (!cm) {
+    grid.innerHTML = '';
+    if (note) note.textContent = 'Run training to inspect correct diagonal (green) vs poisoned misclassifications (red)';
+    return;
+  }
+
+  if (note) {
+    const atk = appState.attack_type || 'none';
+    note.textContent = atk === 'label_flipping'
+      ? `Showing 10,000 test predictions under LABEL FLIPPING (watch off-diagonal d → (d+1)%10 red cells)`
+      : `Showing 10,000 test predictions (${atk.toUpperCase()})`;
+  }
+
+  let html = '<div class="cm-hdr">T\\P</div>';
+  for (let p = 0; p < 10; p++) html += `<div class="cm-hdr">${p}</div>`;
+
+  for (let t = 0; t < 10; t++) {
+    const rowSum = cm[t].reduce((a, b) => a + b, 0) || 1;
+    html += `<div class="cm-hdr">${t}</div>`;
+    for (let p = 0; p < 10; p++) {
+      const cnt = cm[t][p];
+      const frac = cnt / rowSum;
+      let bg = 'var(--surface-2)';
+      let fg = '#64748b';
+      let border = 'var(--border)';
+      if (t === p) {
+        const alpha = Math.min(0.85, 0.12 + frac * 0.75);
+        bg = `rgba(5, 150, 105, ${alpha.toFixed(2)})`;
+        fg = frac > 0.5 ? '#ffffff' : '#065f46';
+        border = 'rgba(5, 150, 105, 0.45)';
+      } else if (cnt > 0 && frac >= 0.05) {
+        const alpha = Math.min(0.88, 0.14 + frac * 0.85);
+        bg = `rgba(220, 38, 38, ${alpha.toFixed(2)})`;
+        fg = frac > 0.4 ? '#ffffff' : '#991b1b';
+        border = 'rgba(220, 38, 38, 0.50)';
+      }
+      html += `<div class="cm-cell" style="background:${bg};color:${fg};border-color:${border}" title="True ${t} -> Pred ${p}: ${cnt} (${(frac * 100).toFixed(1)}%)">${cnt}</div>`;
+    }
+  }
+  grid.innerHTML = html;
+}
 
 function renderComparisonChart() {
   const cmp = appState.comparison || { iid: { rounds: [] }, non_iid: { rounds: [] } };

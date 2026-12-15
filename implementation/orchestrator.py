@@ -47,6 +47,7 @@ TRAINING_TIMEOUT_SECONDS = float(
 )
 DASHBOARD_PORT = int(os.environ.get("DASHBOARD_PORT", "8080"))
 DASHBOARD_HTML_PATH = Path(__file__).resolve().parent / "docs" / "swarm_live.html"
+SUPPORTED_ATTACKS = ("none", "label_flipping", "sign_flipping")
 
 _USE_DOCKER_DNS: Optional[bool] = None
 
@@ -94,7 +95,25 @@ class TelemetryHub:
             "iid": {"rounds": [], "final_test_accuracy": None},
             "non_iid": {"rounds": [], "final_test_accuracy": None},
         }
-        self.state: Dict[str, Any] = self._initial_state(PARTITION_STRATEGY, COMMUNICATION_ROUNDS, self.comparison)
+        self.attack_comparison: Dict[str, Any] = {
+            atk: {
+                "rounds": [],
+                "final_test_accuracy": None,
+                "asr": None,
+                "targeted_pair_rate": None,
+                "targeted_pair": None,
+                "strategy": None,
+                "malicious_peer_id": None,
+                "confusion_matrix": None,
+            }
+            for atk in SUPPORTED_ATTACKS
+        }
+        self.state: Dict[str, Any] = self._initial_state(
+            PARTITION_STRATEGY,
+            COMMUNICATION_ROUNDS,
+            self.comparison,
+            attack_comparison=self.attack_comparison,
+        )
 
     def set_global_model(self, state_dict: Dict[str, Any], round_num: int) -> None:
         with self._lock:
@@ -109,7 +128,15 @@ class TelemetryHub:
             return self.global_state_dict, self.global_model_round
 
     @staticmethod
-    def _initial_state(strategy: str, total_rounds: int, comparison: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def _initial_state(
+        strategy: str,
+        total_rounds: int,
+        comparison: Optional[Dict[str, Any]] = None,
+        attack_type: str = "none",
+        malicious_peer_id: Optional[int] = None,
+        attack_comparison: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        active_mal_id = malicious_peer_id if attack_type != "none" else None
         return {
             "running": False,
             "phase": "idle",
@@ -117,6 +144,8 @@ class TelemetryHub:
             "round": 0,
             "total_rounds": total_rounds,
             "strategy": strategy,
+            "attack_type": attack_type,
+            "malicious_peer_id": active_mal_id,
             "leader_id": None,
             "peers": {
                 str(pid): {
@@ -128,6 +157,9 @@ class TelemetryHub:
                     "params": 0,
                     "verified": False,
                     "is_leader": False,
+                    "is_malicious": (active_mal_id is not None and pid == active_mal_id),
+                    "attack_type": attack_type if (active_mal_id is not None and pid == active_mal_id) else "none",
+                    "update_norm": None,
                     "strategy": strategy,
                 }
                 for pid in range(1, NUM_PARTIES + 1)
@@ -137,6 +169,19 @@ class TelemetryHub:
                 "iid": {"rounds": [], "final_test_accuracy": None},
                 "non_iid": {"rounds": [], "final_test_accuracy": None},
             },
+            "attack_comparison": attack_comparison if attack_comparison is not None else {
+                atk: {
+                    "rounds": [],
+                    "final_test_accuracy": None,
+                    "asr": None,
+                    "targeted_pair_rate": None,
+                    "targeted_pair": None,
+                    "strategy": None,
+                    "malicious_peer_id": None,
+                    "confusion_matrix": None,
+                }
+                for atk in SUPPORTED_ATTACKS
+            },
             "final_evaluation": None,
             "global_model_ready": False,
             "global_model_round": 0,
@@ -144,12 +189,37 @@ class TelemetryHub:
             "logs": [],
         }
 
-    def reset(self, strategy: str, total_rounds: int) -> None:
+    def reset(
+        self,
+        strategy: str,
+        total_rounds: int,
+        attack_type: str = "none",
+        malicious_peer_id: Optional[int] = None,
+    ) -> None:
+        active_mal_id = (malicious_peer_id or 6) if attack_type != "none" else None
         with self._lock:
             self.global_state_dict = None
             self.global_model_round = 0
-            self.comparison[strategy] = {"rounds": [], "final_test_accuracy": None}
-            self.state = self._initial_state(strategy, total_rounds, self.comparison)
+            if attack_type == "none":
+                self.comparison[strategy] = {"rounds": [], "final_test_accuracy": None}
+            self.attack_comparison[attack_type] = {
+                "rounds": [],
+                "final_test_accuracy": None,
+                "asr": None,
+                "targeted_pair_rate": None,
+                "targeted_pair": None,
+                "strategy": strategy,
+                "malicious_peer_id": active_mal_id,
+                "confusion_matrix": None,
+            }
+            self.state = self._initial_state(
+                strategy,
+                total_rounds,
+                self.comparison,
+                attack_type=attack_type,
+                malicious_peer_id=active_mal_id,
+                attack_comparison=self.attack_comparison,
+            )
         self.broadcast("snapshot", self.get_state())
 
     def get_state(self) -> Dict[str, Any]:
@@ -203,13 +273,14 @@ class TelemetryHub:
                 peer_snapshot = {"id": peer_id, **kwargs}
         self.broadcast("peer", peer_snapshot)
 
-    def emit_p2p_transfer(self, from_peer: int, to_peer: int, label: str = "") -> None:
+    def emit_p2p_transfer(self, from_peer: int, to_peer: int, label: str = "", is_malicious: bool = False) -> None:
         self.broadcast(
             "transfer",
             {
                 "from_peer": from_peer,
                 "to_peer": to_peer,
                 "label": label,
+                "is_malicious": is_malicious,
                 "ts": time.time(),
             },
         )
@@ -231,22 +302,52 @@ class TelemetryHub:
         with self._lock:
             self.state["accuracy_history"].append(point)
             strategy = self.state.get("strategy", PARTITION_STRATEGY)
-            if strategy in self.comparison:
+            attack_type = self.state.get("attack_type", "none")
+            if attack_type == "none" and strategy in self.comparison:
                 self.comparison[strategy]["rounds"].append(point)
+            if attack_type in self.attack_comparison:
+                self.attack_comparison[attack_type]["rounds"].append(point)
             self.state["comparison"] = json.loads(json.dumps(self.comparison))
+            self.state["attack_comparison"] = json.loads(json.dumps(self.attack_comparison))
             comp_snap = self.state["comparison"]
+            atk_comp_snap = self.state["attack_comparison"]
         self.broadcast("chart", point)
         self.broadcast("comparison", comp_snap)
+        self.broadcast("attack_comparison", atk_comp_snap)
 
-    def set_comparison_final(self, strategy: str, test_accuracy: float) -> None:
+    def set_comparison_final(
+        self,
+        strategy: str,
+        test_accuracy: float,
+        attack_type: str = "none",
+        asr: Optional[float] = None,
+        targeted_pair_rate: Optional[float] = None,
+        targeted_pair: Optional[str] = None,
+        confusion_matrix: Optional[List[List[int]]] = None,
+    ) -> None:
         with self._lock:
-            if strategy in self.comparison:
+            if attack_type == "none" and strategy in self.comparison:
                 self.comparison[strategy]["final_test_accuracy"] = test_accuracy
+            if attack_type in self.attack_comparison:
+                self.attack_comparison[attack_type]["final_test_accuracy"] = test_accuracy
+                self.attack_comparison[attack_type]["asr"] = asr
+                self.attack_comparison[attack_type]["targeted_pair_rate"] = targeted_pair_rate
+                self.attack_comparison[attack_type]["targeted_pair"] = targeted_pair
+                self.attack_comparison[attack_type]["confusion_matrix"] = confusion_matrix
             self.state["comparison"] = json.loads(json.dumps(self.comparison))
+            self.state["attack_comparison"] = json.loads(json.dumps(self.attack_comparison))
             comp_snap = self.state["comparison"]
+            atk_comp_snap = self.state["attack_comparison"]
         self.broadcast("comparison", comp_snap)
+        self.broadcast("attack_comparison", atk_comp_snap)
 
-    def start_background_experiment(self, strategy: str, rounds: int) -> bool:
+    def start_background_experiment(
+        self,
+        strategy: str,
+        rounds: int,
+        attack_type: str = "none",
+        malicious_peer_id: int = 6,
+    ) -> bool:
         with self._lock:
             if self.state["running"]:
                 return False
@@ -254,7 +355,12 @@ class TelemetryHub:
 
         def _worker() -> None:
             try:
-                run_full_experiment(rounds=rounds, strategy=strategy)
+                run_full_experiment(
+                    rounds=rounds,
+                    strategy=strategy,
+                    attack_type=attack_type,
+                    malicious_peer_id=malicious_peer_id,
+                )
             except Exception as exc:
                 self.update_meta(running=False, phase="error", phase_label="Failed", error=str(exc))
                 self.add_log(f"Experiment failed: {exc}", "error")
@@ -341,15 +447,40 @@ def _make_dashboard_handler() -> type:
                     return
                 try:
                     rounds = int(body.get("rounds", COMMUNICATION_ROUNDS))
-                    rounds = max(1, min(rounds, 20))
+                    rounds = max(1, min(rounds, 50))
                 except (TypeError, ValueError):
                     self._send_json(400, {"error": "Invalid rounds value"})
                     return
-                started = TELEMETRY.start_background_experiment(strategy=strategy, rounds=rounds)
+                attack_type = str(body.get("attack_type", "none")).lower()
+                if attack_type not in SUPPORTED_ATTACKS:
+                    self._send_json(400, {"error": f"attack_type must be one of {SUPPORTED_ATTACKS}"})
+                    return
+                try:
+                    malicious_peer_id = int(body.get("malicious_peer_id", 6) or 6)
+                    if malicious_peer_id < 1 or malicious_peer_id > NUM_PARTIES:
+                        raise ValueError()
+                except (TypeError, ValueError):
+                    self._send_json(400, {"error": f"malicious_peer_id must be between 1 and {NUM_PARTIES}"})
+                    return
+                started = TELEMETRY.start_background_experiment(
+                    strategy=strategy,
+                    rounds=rounds,
+                    attack_type=attack_type,
+                    malicious_peer_id=malicious_peer_id,
+                )
                 if not started:
                     self._send_json(409, {"error": "Training is already in progress"})
                     return
-                self._send_json(202, {"status": "started", "strategy": strategy, "rounds": rounds})
+                self._send_json(
+                    202,
+                    {
+                        "status": "started",
+                        "strategy": strategy,
+                        "rounds": rounds,
+                        "attack_type": attack_type,
+                        "malicious_peer_id": malicious_peer_id if attack_type != "none" else None,
+                    },
+                )
                 return
 
             if self.path == "/api/predict":
@@ -461,21 +592,56 @@ def wait_for_peers_healthy(
     )
 
 
+def reset_all_peers(peer_ids: List[int]) -> None:
+    """Reset every peer back to the shared initial model weights before a new run."""
+    reset_ok = 0
+    for pid in peer_ids:
+        try:
+            resp = _request_with_retry("POST", f"{peer_url(pid)}/reset", timeout=15)
+            if resp.status_code == 200:
+                reset_ok += 1
+        except requests.RequestException:
+            pass
+    if reset_ok == len(peer_ids):
+        TELEMETRY.add_log("All 6 peers reset to shared initial CNN weights (W0).", "info")
+    elif reset_ok > 0:
+        TELEMETRY.add_log(f"Reset {reset_ok}/{len(peer_ids)} peers to initial weights.", "info")
+
+
 def trigger_local_training_on_all_peers(
     peer_ids: List[int],
     strategy: str = PARTITION_STRATEGY,
+    attack_type: str = "none",
+    malicious_peer_id: int = 6,
 ) -> Dict[int, Dict[str, Any]]:
     """Trigger local training on all peers and return results."""
     results: Dict[int, Dict[str, Any]] = {}
 
     for pid in peer_ids:
-        TELEMETRY.update_peer(pid, status="training", verified=False, strategy=strategy)
-        TELEMETRY.add_log(f"Peer {pid}: starting local training ({strategy.upper()})...", "train")
+        is_target = (pid == malicious_peer_id and attack_type != "none")
+        TELEMETRY.update_peer(
+            pid,
+            status="training",
+            verified=False,
+            strategy=strategy,
+            is_malicious=is_target,
+            attack_type=attack_type if is_target else "none",
+        )
+        TELEMETRY.add_log(
+            f"Peer {pid}: starting local training ({strategy.upper()}"
+            + (f", ATTACK={attack_type.upper()}" if is_target else "")
+            + ")...",
+            "attack" if is_target else "train",
+        )
         try:
             resp = _request_with_retry(
                 "POST",
                 f"{peer_url(pid)}/train",
-                params={"strategy": strategy},
+                params={
+                    "strategy": strategy,
+                    "attack_type": attack_type,
+                    "malicious_peer_id": malicious_peer_id,
+                },
                 timeout=TRAINING_TIMEOUT_SECONDS,
             )
             if resp.status_code == 200:
@@ -486,14 +652,30 @@ def trigger_local_training_on_all_peers(
                 losses = hist.get("epoch_loss", [])
                 last_acc = accs[-1] if accs else None
                 last_loss = losses[-1] if losses else None
+                attack_applied = bool(payload.get("attack_applied", False))
+                applied_type = payload.get("attack_type", "none")
+                update_norm = payload.get("update_norm")
                 TELEMETRY.update_peer(
                     pid,
                     status="trained",
                     accuracy=last_acc,
                     loss=last_loss,
+                    is_malicious=attack_applied,
+                    attack_type=applied_type if attack_applied else "none",
+                    update_norm=update_norm,
                 )
                 acc_str = f"{last_acc * 100:.2f}%" if last_acc is not None else "n/a"
-                TELEMETRY.add_log(f"Peer {pid}: local training complete (acc {acc_str})", "train")
+                norm_str = f", ||ΔW||={update_norm:.2f}" if update_norm is not None else ""
+                if attack_applied:
+                    TELEMETRY.add_log(
+                        f"Peer {pid}: POISONED ({applied_type.upper()}) · local acc {acc_str}{norm_str}",
+                        "attack",
+                    )
+                else:
+                    TELEMETRY.add_log(
+                        f"Peer {pid}: local training complete (acc {acc_str}{norm_str})",
+                        "train",
+                    )
             else:
                 err_msg = f"HTTP {resp.status_code}: {resp.text}"
                 results[pid] = {"status": "error", "error": err_msg}
@@ -630,15 +812,81 @@ def evaluate_state_dict(state_dict: Dict[str, Any], test_loader: Any) -> float:
     return evaluate_model(model, test_loader, torch.device("cpu"))
 
 
+def evaluate_state_dict_detailed(
+    state_dict: Dict[str, Any],
+    test_loader: Any,
+    attack_type: str = "none",
+) -> Dict[str, Any]:
+    """Compute test accuracy, 10x10 confusion matrix, and Attack Success Rate (ASR)."""
+    from models.cnn import BasicCNN
+
+    model = BasicCNN()
+    converted = {
+        key: torch.tensor(value, dtype=torch.float32) if isinstance(value, list) else value
+        for key, value in state_dict.items()
+    }
+    model.load_state_dict(converted)
+    model.to(torch.device("cpu"))
+    model.eval()
+
+    confusion = [[0 for _ in range(10)] for _ in range(10)]
+    correct = 0
+    total = 0
+    targeted_hits = 0
+
+    with torch.no_grad():
+        for images, labels in test_loader:
+            outputs = model(images)
+            _, predicted = outputs.max(1)
+            for true_y, pred_y in zip(labels.tolist(), predicted.tolist()):
+                confusion[true_y][pred_y] += 1
+                total += 1
+                if true_y == pred_y:
+                    correct += 1
+                if pred_y == (true_y + 1) % 10:
+                    targeted_hits += 1
+
+    accuracy = (correct / total) if total > 0 else 0.0
+
+    # Highest targeted (d -> (d+1)%10) flip rate across digits
+    best_pair_rate = 0.0
+    best_pair = "0→1"
+    for d in range(10):
+        row_sum = sum(confusion[d])
+        target_d = (d + 1) % 10
+        rate = (confusion[d][target_d] / row_sum) if row_sum > 0 else 0.0
+        if rate > best_pair_rate:
+            best_pair_rate = rate
+            best_pair = f"{d}→{target_d}"
+
+    if attack_type == "label_flipping":
+        asr = (targeted_hits / total) if total > 0 else 0.0
+    elif attack_type == "none":
+        asr = 0.0
+    else:
+        asr = 1.0 - accuracy
+
+    return {
+        "accuracy": accuracy,
+        "confusion_matrix": confusion,
+        "asr": asr,
+        "targeted_pair_rate": best_pair_rate,
+        "targeted_pair": best_pair,
+    }
+
+
 def run_one_round(
     round_num: int,
     peer_ids: List[int],
     total_rounds: int = COMMUNICATION_ROUNDS,
     strategy: str = PARTITION_STRATEGY,
     test_loader: Any = None,
+    attack_type: str = "none",
+    malicious_peer_id: int = 6,
 ) -> Dict[str, Any]:
     """Run one complete decentralized swarm learning round with a rotating leader node."""
     leader_id = peer_ids[(round_num - 1) % len(peer_ids)]
+    leader_is_malicious = (leader_id == malicious_peer_id and attack_type != "none")
     print(f"\n=== Swarm Round {round_num}/{total_rounds} (Leader: Peer {leader_id}) ===")
     print(f"Peers: {peer_ids}")
 
@@ -649,14 +897,25 @@ def run_one_round(
         phase="train",
         phase_label=f"Step 1 · Local Training (Leader: Peer {leader_id})",
     )
-    TELEMETRY.add_log(
-        f"Round {round_num}/{total_rounds}: Peer {leader_id} elected as Leader Node",
-        "agg",
-    )
+    if leader_is_malicious:
+        TELEMETRY.add_log(
+            f"Round {round_num}/{total_rounds}: WARNING — Compromised Peer {leader_id} elected as Leader (Round Robin)!",
+            "attack",
+        )
+    else:
+        TELEMETRY.add_log(
+            f"Round {round_num}/{total_rounds}: Peer {leader_id} elected as Leader Node",
+            "agg",
+        )
 
     # Step 1: Trigger local training on all peers
     print(">>> Step 1: Triggering local training on all peers...")
-    train_results = trigger_local_training_on_all_peers(peer_ids, strategy=strategy)
+    train_results = trigger_local_training_on_all_peers(
+        peer_ids,
+        strategy=strategy,
+        attack_type=attack_type,
+        malicious_peer_id=malicious_peer_id,
+    )
 
     failed_peers = [
         pid for pid, r in train_results.items() if r.get("status") != "ok"
@@ -698,9 +957,14 @@ def run_one_round(
         "transfer",
     )
     for pid in followers:
+        is_poisoned = bool(train_results.get(pid, {}).get("data", {}).get("attack_applied", False))
         TELEMETRY.update_peer(pid, status="sending")
-        TELEMETRY.emit_p2p_transfer(pid, leader_id, f"UPDATE -> P{leader_id}")
-        TELEMETRY.add_log(f"Peer {pid} -> Leader Peer {leader_id}: sending local update", "transfer")
+        label = f"POISONED ΔW -> P{leader_id}" if is_poisoned else f"UPDATE -> P{leader_id}"
+        TELEMETRY.emit_p2p_transfer(pid, leader_id, label, is_malicious=is_poisoned)
+        TELEMETRY.add_log(
+            f"Peer {pid} -> Leader Peer {leader_id}: sending {'POISONED ' if is_poisoned else ''}local update",
+            "attack" if is_poisoned else "transfer",
+        )
         time.sleep(0.25)
         TELEMETRY.update_peer(pid, status="uploaded", params=8)
 
@@ -802,7 +1066,9 @@ def run_one_round(
 
 
 def evaluate_final_model(
-    peer_ids: List[int], test_loader: Any
+    peer_ids: List[int],
+    test_loader: Any,
+    attack_type: str = "none",
 ) -> Dict[str, Any]:
     """Evaluate the final aggregated model by fetching it from the first peer."""
     if not TORCH_AVAILABLE:
@@ -819,26 +1085,27 @@ def evaluate_final_model(
     except Exception as e:
         raise RuntimeError(f"Failed to fetch final model: {e}")
 
-    from models.cnn import BasicCNN
-
-    model = BasicCNN()
-    converted = {
-        key: torch.tensor(value, dtype=torch.float32) if isinstance(value, list) else value
-        for key, value in state_dict.items()
-    }
-    model.load_state_dict(converted)
-    model.to(torch.device("cpu"))
-    model.eval()
-
-    test_accuracy = evaluate_model(model, test_loader, torch.device("cpu"))
+    detailed = evaluate_state_dict_detailed(state_dict, test_loader, attack_type=attack_type)
+    test_accuracy = detailed["accuracy"]
     print(f"  Final model test accuracy: {test_accuracy:.4f} ({test_accuracy*100:.2f}%)")
-    TELEMETRY.add_log(
-        f"Final global test accuracy: {test_accuracy * 100:.2f}%", "success"
-    )
+    if attack_type != "none":
+        TELEMETRY.add_log(
+            f"Final global test accuracy under {attack_type.upper()}: {test_accuracy * 100:.2f}% "
+            f"(ASR: {detailed['asr'] * 100:.2f}%)",
+            "attack",
+        )
+    else:
+        TELEMETRY.add_log(
+            f"Final global test accuracy: {test_accuracy * 100:.2f}%", "success"
+        )
 
     return {
         "test_accuracy": test_accuracy,
         "test_accuracy_percent": test_accuracy * 100,
+        "asr": detailed["asr"],
+        "targeted_pair_rate": detailed["targeted_pair_rate"],
+        "targeted_pair": detailed["targeted_pair"],
+        "confusion_matrix": detailed["confusion_matrix"],
     }
 
 
@@ -892,13 +1159,21 @@ def predict_digit(pixels: List[Any], peer_id: int = 1) -> Dict[str, Any]:
 def run_full_experiment(
     rounds: int = COMMUNICATION_ROUNDS,
     strategy: str = PARTITION_STRATEGY,
+    attack_type: str = "none",
+    malicious_peer_id: int = 6,
 ) -> List[Dict[str, Any]]:
     """Run the complete swarm learning experiment."""
-    TELEMETRY.reset(strategy=strategy, total_rounds=rounds)
+    TELEMETRY.reset(
+        strategy=strategy,
+        total_rounds=rounds,
+        attack_type=attack_type,
+        malicious_peer_id=malicious_peer_id,
+    )
     TELEMETRY.update_meta(running=True, phase="init", phase_label="Initializing P2P Swarm")
+    attack_desc = f", attack={attack_type.upper()} on Peer {malicious_peer_id}" if attack_type != "none" else ", attack=NONE (Baseline)"
     TELEMETRY.add_log(
-        f"Experiment started: {rounds} rounds, strategy={strategy.upper()}, peers={NUM_PARTIES}",
-        "info",
+        f"Experiment started: {rounds} rounds, strategy={strategy.upper()}, peers={NUM_PARTIES}{attack_desc}",
+        "attack" if attack_type != "none" else "info",
     )
 
     print("=" * 60)
@@ -907,12 +1182,14 @@ def run_full_experiment(
     print(f"  Local epochs per round: {LOCAL_EPOCHS}")
     print(f"  Number of peers: {NUM_PARTIES}")
     print(f"  Partition strategy: {strategy}")
+    print(f"  Attack type: {attack_type}" + (f" (malicious peer: {malicious_peer_id})" if attack_type != "none" else " (all peers honest)"))
     print("=" * 60)
 
     peer_ids = list(range(1, NUM_PARTIES + 1))
 
     print("\nWaiting for all peers to be healthy...")
     wait_for_peers_healthy(peer_ids)
+    reset_all_peers(peer_ids)
     print("All peers are healthy.\n")
 
     test_loader = None
@@ -928,7 +1205,13 @@ def run_full_experiment(
     for round_num in range(1, rounds + 1):
         try:
             result = run_one_round(
-                round_num, peer_ids, total_rounds=rounds, strategy=strategy, test_loader=test_loader
+                round_num,
+                peer_ids,
+                total_rounds=rounds,
+                strategy=strategy,
+                test_loader=test_loader,
+                attack_type=attack_type,
+                malicious_peer_id=malicious_peer_id,
             )
             all_results.append(result)
         except RuntimeError as e:
@@ -946,9 +1229,17 @@ def run_full_experiment(
             if test_loader is None:
                 test_dataset = get_test_dataset()
                 test_loader = make_dataloader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
-            eval_result = evaluate_final_model(peer_ids, test_loader)
+            eval_result = evaluate_final_model(peer_ids, test_loader, attack_type=attack_type)
             all_results.append({"type": "final_evaluation", "result": eval_result})
-            TELEMETRY.set_comparison_final(strategy, eval_result["test_accuracy"])
+            TELEMETRY.set_comparison_final(
+                strategy,
+                eval_result["test_accuracy"],
+                attack_type=attack_type,
+                asr=eval_result.get("asr"),
+                targeted_pair_rate=eval_result.get("targeted_pair_rate"),
+                targeted_pair=eval_result.get("targeted_pair"),
+                confusion_matrix=eval_result.get("confusion_matrix"),
+            )
             TELEMETRY.update_meta(
                 running=False,
                 phase="complete",
