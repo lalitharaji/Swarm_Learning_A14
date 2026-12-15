@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Swarm Learning — Implementation Explainer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Fira+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg:#06090f;--panel:#0e1a2e;--border:#1a2e4a;
+    --accent:#00cfff;--gold:#f5c518;--green:#00e97a;
+    --red:#ff4455;--purple:#a259ff;--text:#d0e8ff;--dim:#5a7fa8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;line-height:1.75;font-size:15px;}
+
+  /* PRINT */
+  @media print{
+    body{background:#fff!important;color:#111!important;}
+    .no-print{display:none!important;}
+    .page-break{page-break-before:always;}
+    section{border:1px solid #ccc!important;page-break-inside:avoid;}
+    h1,h2,h3{color:#003!important;}
+    .hero{background:#003!important;}
+    .pill{color:#003!important;}
+    code{background:#f4f4f4!important;color:#333!important;}
+  }
+
+  /* SCROLL NAV */
+  #nav{position:fixed;top:0;left:0;right:0;z-index:99;
+    background:rgba(6,9,15,.92);border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:0;overflow-x:auto;padding:0 20px;height:48px;
+    backdrop-filter:blur(12px);}
+  #nav a{color:var(--dim);text-decoration:none;font-size:.75rem;letter-spacing:1.5px;
+    text-transform:uppercase;padding:0 14px;height:48px;display:flex;align-items:center;
+    border-bottom:2px solid transparent;white-space:nowrap;transition:.2s;}
+  #nav a:hover,#nav a.active{color:var(--accent);border-bottom-color:var(--accent);}
+  #nav .logo{font-weight:900;font-size:.85rem;color:var(--accent);letter-spacing:3px;margin-right:20px;white-space:nowrap;}
+  .print-btn{margin-left:auto;background:var(--accent);color:#000;border:none;padding:6px 18px;
+    border-radius:6px;cursor:pointer;font-size:.75rem;font-weight:700;letter-spacing:1px;}
+
+  /* HERO */
+  .hero{padding:120px 40px 80px;text-align:center;
+    background:radial-gradient(ellipse at 50% 0%,#082040 0%,var(--bg) 70%);}
+  .hero h1{font-size:clamp(2rem,5vw,3.6rem);font-weight:900;line-height:1.1;letter-spacing:-1px;
+    background:linear-gradient(135deg,#00cfff 0%,#a259ff 50%,#00e97a 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .hero .sub{color:var(--dim);font-size:1rem;margin-top:16px;max-width:600px;margin-inline:auto;}
+  .hero .pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px;}
+  .pill{background:var(--panel);border:1px solid var(--border);color:var(--accent);
+    padding:5px 16px;border-radius:20px;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;}
+
+  /* SECTIONS */
+  .container{max-width:900px;margin:0 auto;padding:0 24px;}
+  section{padding:72px 0;}
+  section+section{border-top:1px solid var(--border);}
+
+  h2.sec-title{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:900;margin-bottom:8px;
+    display:flex;align-items:center;gap:14px;}
+  h2.sec-title .icon{font-size:2rem;}
+  .sec-label{font-size:.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:12px;}
+  .sec-desc{color:var(--dim);max-width:700px;margin-bottom:40px;font-size:.95rem;}
+
+  /* ANALOGY CARDS */
+  .analogy-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:640px){.analogy-grid{grid-template-columns:1fr;}}
+  .a-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;
+    padding:22px;position:relative;overflow:hidden;transition:.3s;}
+  .a-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+  .a-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+  .a-card.clinic::before{background:linear-gradient(90deg,var(--gold),var(--green));}
+  .a-card.tech::before{background:linear-gradient(90deg,var(--accent),var(--purple));}
+  .a-card h3{font-size:.88rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .a-card .label{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;
+    padding:2px 8px;border-radius:10px;font-weight:600;}
+  .a-card.clinic .label{background:rgba(245,197,24,.15);color:var(--gold);}
+  .a-card.tech .label{background:rgba(0,207,255,.12);color:var(--accent);}
+  .a-card p{font-size:.85rem;color:var(--dim);line-height:1.65;}
+  .a-card code{background:rgba(0,207,255,.1);color:var(--accent);padding:1px 5px;border-radius:4px;font-family:'Fira Mono',monospace;font-size:.82rem;}
+
+  /* TIMELINE FLOW */
+  .timeline{position:relative;padding-left:32px;}
+  .timeline::before{content:'';position:absolute;left:12px;top:8px;bottom:8px;
+    width:2px;background:linear-gradient(180deg,var(--accent),var(--purple),var(--green));}
+  .tl-step{position:relative;margin-bottom:40px;}
+  .tl-dot{position:absolute;left:-32px;top:4px;width:24px;height:24px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;
+    border:2px solid;z-index:1;}
+  .tl-dot.train{background:#1a0e00;border-color:var(--gold);color:var(--gold);}
+  .tl-dot.send{background:#001520;border-color:var(--accent);color:var(--accent);}
+  .tl-dot.agg{background:#001a0a;border-color:var(--green);color:var(--green);}
+  .tl-dot.dist{background:#0d0022;border-color:var(--purple);color:var(--purple);}
+  .tl-dot.verify{background:#001a0a;border-color:var(--green);color:var(--green);}
+  .tl-step h3{font-size:1rem;font-weight:700;margin-bottom:6px;}
+  .tl-step .clinic-box{background:rgba(245,197,24,.07);border:1px solid rgba(245,197,24,.2);
+    border-radius:10px;padding:12px 16px;margin:10px 0;font-size:.85rem;}
+  .tl-step .tech-box{background:rgba(0,207,255,.06);border:1px solid rgba(0,207,255,.2);
+    border-radius:10px;padding:12px 16px;margin:10px 0;font-size:.85rem;}
+  .tl-step code{background:#0a1826;color:var(--accent);padding:2px 6px;border-radius:4px;
+    font-family:'Fira Mono',monospace;font-size:.82rem;}
+  .clinic-label{color:var(--gold);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:4px;}
+  .tech-label{color:var(--accent);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:4px;}
+
+  /* FORMULA BOX */
+  .formula{background:#050e1a;border:1px solid var(--border);border-radius:12px;
+    padding:24px 32px;text-align:center;margin:24px 0;font-family:'Fira Mono',monospace;}
+  .formula .eq{font-size:1.1rem;color:var(--green);letter-spacing:1px;}
+  .formula .note{font-size:.78rem;color:var(--dim);margin-top:8px;}
+
+  /* COMPARISON TABLE */
+  table{width:100%;border-collapse:collapse;margin:24px 0;border-radius:12px;overflow:hidden;}
+  th{background:#0a1a2e;padding:12px 16px;text-align:left;font-size:.75rem;letter-spacing:2px;
+    text-transform:uppercase;color:var(--accent);border-bottom:2px solid var(--border);}
+  td{padding:12px 16px;font-size:.85rem;border-bottom:1px solid var(--border);}
+  tr:last-child td{border-bottom:none;}
+  tr:nth-child(even) td{background:rgba(255,255,255,.02);}
+  td:first-child{font-weight:600;color:var(--text);}
+
+  /* INFO BOXES */
+  .info-box{border-radius:12px;padding:18px 22px;margin:20px 0;font-size:.88rem;}
+  .info-box.tip{background:rgba(0,207,255,.07);border-left:4px solid var(--accent);}
+  .info-box.warn{background:rgba(255,68,85,.07);border-left:4px solid var(--red);}
+  .info-box.success{background:rgba(0,233,122,.07);border-left:4px solid var(--green);}
+  .info-box strong{display:block;margin-bottom:4px;font-size:.8rem;letter-spacing:1px;text-transform:uppercase;}
+  .info-box.tip strong{color:var(--accent);}
+  .info-box.warn strong{color:var(--red);}
+  .info-box.success strong{color:var(--green);}
+
+  /* BIG STAT */
+  .stat-row{display:flex;gap:16px;flex-wrap:wrap;margin:24px 0;}
+  .stat-box{flex:1;min-width:140px;background:var(--panel);border:1px solid var(--border);
+    border-radius:12px;padding:20px;text-align:center;}
+  .stat-box .num{font-size:2rem;font-weight:900;color:var(--green);}
+  .stat-box .lbl{font-size:.72rem;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+
+  /* FOOTER */
+  footer{text-align:center;padding:40px;border-top:1px solid var(--border);color:var(--dim);font-size:.78rem;}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <span class="logo">⬡ SWARM</span>
+  <a href="#overview">Overview</a>
+  <a href="#docker">Docker</a>
+  <a href="#data">Data</a>
+  <a href="#training">Training</a>
+  <a href="#aggregation">Aggregation</a>
+  <a href="#results">Results</a>
+  <a href="#errors">Errors Fixed</a>
+  <button class="print-btn no-print" onclick="window.print()">🖨 Save PDF</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Swarm Learning on MNIST</h1>
+  <p class="sub">A complete implementation walkthrough using the <strong>clinic analogy</strong> alongside actual technical explanations — from Docker containers to FedAvg aggregation.</p>
+  <div class="pills">
+    <span class="pill">6 Peer Nodes</span>
+    <span class="pill">FastAPI + PyTorch</span>
+    <span class="pill">Docker Compose</span>
+    <span class="pill">FedAvg Aggregation</span>
+    <span class="pill">98.56% Accuracy</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="overview">
+<div class="container">
+  <div class="sec-label">Section 1</div>
+  <h2 class="sec-title"><span class="icon">🌐</span> What Is This Project?</h2>
+  <p class="sec-desc">Six independent computer programs ("peers") each learn to recognize handwritten digits 0–9. They never share their training images with each other — only the numbers inside their brains (model weights). Together they build a smarter global model than any one of them could alone.</p>
+
+  <div class="analogy-grid">
+    <div class="a-card clinic">
+      <h3><span class="label">Clinic Analogy</span></h3>
+      <p>Imagine <strong>6 hospital doctors</strong> scattered across 6 different cities. Each doctor receives 10,000 handwritten patient lab reports. They study their own stack, then share their <em>clinical knowledge</em> (not the patient files) with a central coordinator. The coordinator blends all 6 doctors' knowledge and gives everyone an updated brain. After 3 rounds, they can all read reports they've never seen before with 98.56% accuracy.</p>
+    </div>
+    <div class="a-card tech">
+      <h3><span class="label">Technical Reality</span></h3>
+      <p>Six <strong>Docker containers</strong> each run a FastAPI server holding one <code>BasicCNN</code> (PyTorch). MNIST's 60,000 training images are partitioned — 10,000 per peer. After each local training epoch, each peer exposes its model weights via <code>GET /model</code>. The <strong>orchestrator</strong> collects all 6 state dicts, runs <strong>FedAvg</strong> (element-wise mean), and pushes the aggregated weights back via <code>POST /model</code>.</p>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-box"><div class="num">6</div><div class="lbl">Peer Nodes</div></div>
+    <div class="stat-box"><div class="num">60K</div><div class="lbl">Training Images</div></div>
+    <div class="stat-box"><div class="num">3</div><div class="lbl">Rounds</div></div>
+    <div class="stat-box"><div class="num">98.56%</div><div class="lbl">Final Accuracy</div></div>
+    <div class="stat-box"><div class="num">0</div><div class="lbl">Raw Data Shared</div></div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="docker">
+<div class="container">
+  <div class="sec-label">Section 2</div>
+  <h2 class="sec-title"><span class="icon">🏗</span> Docker — The Clinic Blueprint</h2>
+  <p class="sec-desc">Docker packages every requirement a peer needs into a self-contained image. Docker Compose stamps out 6 identical rooms from that blueprint and wires them together.</p>
+
+  <div class="analogy-grid">
+    <div class="a-card clinic">
+      <h3>🏥 Dockerfile = "Clinic-in-a-Box" Kit</h3>
+      <p>You design <strong>one perfect clinic setup</strong>: the building structure (<code>python:3.10-slim</code>), the medical equipment (<code>libgomp1</code> for PyTorch), all the textbooks (<code>requirements.txt</code>), and the receptionist who answers calls (<code>uvicorn peer.main:app</code>). Once designed, you can stamp out as many identical clinics as you want.</p>
+    </div>
+    <div class="a-card tech">
+      <h3>📦 Dockerfile = Container Image Recipe</h3>
+      <p>Starts from <code>python:3.10-slim</code>. Installs <code>libgomp1</code> (OpenMP required by CPU PyTorch). Copies <code>requirements.txt</code> and <code>pip install</code>s <code>numpy&lt;2.0</code>, <code>torch==2.2.2+cpu</code>, <code>fastapi==0.111.0</code>, <code>uvicorn[standard]==0.30.1</code>. Copies all 6 source modules. Runs <code>uvicorn peer.main:app --host 0.0.0.0 --port 8000</code>.</p>
+    </div>
+  </div>
+
+  <div class="analogy-grid" style="margin-top:16px;">
+    <div class="a-card clinic">
+      <h3>🏙 Docker Compose = The 6-Clinic Campus</h3>
+      <p><code>docker-compose.yml</code> takes the blueprint and <strong>builds 6 rooms side-by-side</strong>. It gives each room a name badge (<code>PEER_ID=1..6</code>), a private intercom connecting all rooms (<code>swarmnet</code> bridge network), and a separate front-door number (<code>8001–8006</code>) so you can knock from outside.</p>
+      <p style="margin-top:10px;">A <strong>security guard</strong> knocks every 10 seconds to confirm each doctor is awake: <code>/health → {"status": "ready"}</code>.</p>
+    </div>
+    <div class="a-card tech">
+      <h3>🐳 docker-compose.yml = 6-Service Orchestration</h3>
+      <p>Defines services <code>peer1</code>–<code>peer6</code>, each built from the same <code>Dockerfile</code>. Environment variables inject <code>PEER_ID</code>, <code>LOCAL_EPOCHS=1</code>, <code>BATCH_SIZE=64</code>, <code>COMMUNICATION_ROUNDS=3</code>. Port mappings <code>8001:8000</code>–<code>8006:8000</code> expose each peer to the host. All services share bridge network <code>swarmnet</code>, giving DNS names <code>peer1</code>…<code>peer6</code>. Health checks run every <code>10s</code> with <code>start_period: 30s</code>.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="data">
+<div class="container">
+  <div class="sec-label">Section 3</div>
+  <h2 class="sec-title"><span class="icon">📂</span> Data Partitioning — Private Flashcards</h2>
+  <p class="sec-desc">The 60,000 MNIST training images are divided between 6 peers. Each peer only ever sees its own slice — this is the core privacy guarantee of swarm learning.</p>
+
+  <div class="analogy-grid">
+    <div class="a-card clinic">
+      <h3>🃏 IID Mode — Fair Mixed Stacks</h3>
+      <p>Each doctor gets a <strong>randomly mixed stack of 10,000 cards</strong> containing roughly equal numbers of all 10 digit types (0–9). Every doctor has a balanced, fair view of the full problem space. They converge quickly because no one is missing information.</p>
+    </div>
+    <div class="a-card tech">
+      <h3>🔢 IID Mode — Contiguous Equal Split</h3>
+      <p><code>_split_iid(60000, 6)</code>: Divides 60,000 indices into 6 contiguous blocks of 10,000 each. Since MNIST is pre-shuffled by class, each block statistically contains all 10 digit classes. Code: <code>Subset(dataset, range(start, start+10000))</code>.</p>
+    </div>
+  </div>
+
+  <div class="analogy-grid" style="margin-top:16px;">
+    <div class="a-card clinic">
+      <h3>🔬 Non-IID Mode — Specialist Doctors</h3>
+      <p>Doctor 1 only receives lab reports for <strong>digits 0 and 6</strong>. Doctor 2 only gets <strong>digits 1 and 7</strong>. Each doctor becomes a specialist but is clueless about other digits. Without collaboration, they'd fail the final exam on all 10 digits. This is a harder, more realistic scenario.</p>
+    </div>
+    <div class="a-card tech">
+      <h3>📊 Non-IID Mode — Label-Based Ownership</h3>
+      <p><code>_split_non_iid</code>: Groups all images by label (0–9), then assigns <code>label % 6</code> → Peer ownership. Peer 1 owns labels {0,6}, Peer 2 owns {1,7}, Peer 3 owns {2,8}, Peer 4 owns {3,9}, Peer 5 owns {4}, Peer 6 owns {5}. Creates severely skewed class distributions per peer.</p>
+    </div>
+  </div>
+
+  <table>
+    <tr><th>Aspect</th><th>IID</th><th>Non-IID</th></tr>
+    <tr><td>Digits per peer</td><td>All 10 (balanced)</td><td>1–2 digit classes only</td></tr>
+    <tr><td>Images per peer</td><td>~10,000</td><td>6,000–12,000 (uneven)</td></tr>
+    <tr><td>Convergence speed</td><td>Fast (~3 rounds)</td><td>Slower, needs more rounds</td></tr>
+    <tr><td>Real-world match</td><td>Idealized scenario</td><td>Realistic hospital data</td></tr>
+    <tr><td>Final accuracy</td><td>~98.5%</td><td>~96–97% (more rounds needed)</td></tr>
+  </table>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="training">
+<div class="container">
+  <div class="sec-label">Section 4</div>
+  <h2 class="sec-title"><span class="icon">🔬</span> Training Flow — Step by Step</h2>
+  <p class="sec-desc">The orchestrator rings the bell and all 6 peers go through 5 steps each round. Here is exactly what happens inside the code at every step.</p>
+
+  <div class="timeline">
+
+    <div class="tl-step">
+      <div class="tl-dot train">1</div>
+      <h3>🔔 Wait for All Peers to Be Healthy</h3>
+      <div class="clinic-box">
+        <div class="clinic-label">🏥 Clinic Analogy</div>
+        Before starting the study session, the coordinator calls each clinic's reception and waits until all 6 doctors pick up and say "I'm ready." Only then does the session begin.
+      </div>
+      <div class="tech-box">
+        <div class="tech-label">⚙ Technical</div>
+        <code>wait_for_peers_healthy([1..6])</code> in <code>orchestrator.py</code> polls <code>GET http://localhost:8001/health</code> through <code>:8006/health</code> every second until all 6 return <code>{"status": "ready"}</code>. Timeout: 120 seconds.
+      </div>
+    </div>
+
+    <div class="tl-step">
+      <div class="tl-dot train">2</div>
+      <h3>🔬 Step 1: Local Training (POST /train)</h3>
+      <div class="clinic-box">
+        <div class="clinic-label">🏥 Clinic Analogy</div>
+        The bell rings. Each doctor <strong>locks their door</strong> and privately studies their own 10,000 flashcards. They update their notebook based on what they see. After one full pass through their cards, they're done. No one can interrupt mid-study.
+      </div>
+      <div class="tech-box">
+        <div class="tech-label">⚙ Technical</div>
+        Orchestrator sends <code>POST /train</code> to each peer. Inside <code>peer/main.py</code>, <code>local_train()</code> calls <code>get_peer_dataset(peer_id)</code> → <code>make_dataloader(..., batch_size=64)</code> → <code>train_model(peer.model, loader, epochs=1, lr=1e-3)</code>. Loss: <code>CrossEntropyLoss</code>. Optimizer: <code>Adam</code>. A <code>_training_lock=True</code> flag blocks concurrent <code>/train</code> calls (returns HTTP 429). Training runs in-process, blocking the response until complete.
+      </div>
+    </div>
+
+    <div class="tl-step">
+      <div class="tl-dot send">3</div>
+      <h3>📡 Step 2: Collect Model Weights (GET /model)</h3>
+      <div class="clinic-box">
+        <div class="clinic-label">🏥 Clinic Analogy</div>
+        The coordinator calls each doctor and asks: "Tell me the numbers from your notebook." Each doctor reads out their scores (not the flashcards!). The coordinator writes them all down on a master sheet.
+      </div>
+      <div class="tech-box">
+        <div class="tech-label">⚙ Technical</div>
+        Orchestrator calls <code>GET /model</code> on each peer. <code>get_model()</code> in <code>peer/main.py</code> returns <code>{k: v.tolist() for k,v in peer.get_state_dict().items()}</code> — 8 tensors serialized to JSON arrays (<code>conv1.weight</code>, <code>conv1.bias</code>, <code>conv2.weight</code>, <code>conv2.bias</code>, <code>fc1.weight</code>, <code>fc1.bias</code>, <code>fc2.weight</code>, <code>fc2.bias</code>).
+      </div>
+    </div>
+
+    <div class="tl-step">
+      <div class="tl-dot agg">4</div>
+      <h3>⚗ Step 3: Aggregation — FedAvg</h3>
+      <div class="clinic-box">
+        <div class="clinic-label">🏥 Clinic Analogy</div>
+        The coordinator has 6 notebooks (one per doctor). For every entry in those notebooks, they compute the average. <em>"Doctor 1 gave clue-strength 0.72 to this feature, Doctor 2 gave 0.65, … average = 0.68."</em> The result is a <strong>master notebook</strong> that captures the wisdom from all 60,000 flashcards — without any doctor ever seeing another's cards.
+      </div>
+      <div class="tech-box">
+        <div class="tech-label">⚙ Technical</div>
+        <code>average_state_dicts(state_dicts)</code> in <code>aggregation/swarm.py</code>. For each parameter key, stacks all 6 tensors and calls <code>.mean(dim=0)</code>:
+      </div>
+      <div class="formula">
+        <div class="eq">θ_global[key] = mean(θ₁[key], θ₂[key], θ₃[key], θ₄[key], θ₅[key], θ₆[key])</div>
+        <div class="note">Applied independently for each of the 8 parameter tensors. Result: a single averaged state dict.</div>
+      </div>
+    </div>
+
+    <div class="tl-step">
+      <div class="tl-dot dist">5</div>
+      <h3>🌐 Step 4: Distribute Master Notebook (POST /model)</h3>
+      <div class="clinic-box">
+        <div class="clinic-label">🏥 Clinic Analogy</div>
+        The coordinator photocopies the master notebook and mails a copy to every doctor. All 6 doctors throw away their draft and replace it with the master copy. Now they all have equal, combined knowledge going into the next round.
+      </div>
+      <div class="tech-box">
+        <div class="tech-label">⚙ Technical</div>
+        Orchestrator sends <code>POST /model</code> with body <code>{"state_dict": aggregated}</code> to all 6 peers. <code>receive_model(exchange)</code> in <code>peer/main.py</code> calls <code>peer.load_state_dict(exchange.state_dict)</code> which converts JSON lists back to <code>torch.float32</code> tensors and calls <code>model.load_state_dict(converted)</code> — overwriting in-memory weights.
+      </div>
+    </div>
+
+    <div class="tl-step">
+      <div class="tl-dot verify">5</div>
+      <h3>✅ Step 5: Verify Synchronization</h3>
+      <div class="clinic-box">
+        <div class="clinic-label">🏥 Clinic Analogy</div>
+        The coordinator calls each doctor back and asks them to read out the chapter headings. If all 6 say the same headings, they're in sync. Any mismatch and the round is flagged as failed.
+      </div>
+      <div class="tech-box">
+        <div class="tech-label">⚙ Technical</div>
+        <code>verify_model_on_peer(pid, expected_state_dict)</code> calls <code>GET /model</code> and checks that the returned <code>state_dict</code> has the same keys and same number of keys as the aggregated model. This is a structural check (not floating-point equality). All 6 must pass or the round raises <code>RuntimeError</code>.
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="aggregation">
+<div class="container">
+  <div class="sec-label">Section 5</div>
+  <h2 class="sec-title"><span class="icon">🧠</span> The CNN Brain Inside Each Peer</h2>
+  <p class="sec-desc">Every peer starts with an identical brain (same random seed) and trains it locally. The architecture is a simple 2-layer Convolutional Neural Network for 28×28 grayscale images.</p>
+
+  <div class="a-card tech" style="margin-bottom:16px;">
+    <h3>🔧 BasicCNN Architecture (<code>models/cnn.py</code>)</h3>
+    <p>Input: 28×28 grayscale image (1 channel)</p>
+    <p style="margin-top:8px;font-family:'Fira Mono',monospace;font-size:.82rem;line-height:2;color:#9feaff;">
+      Conv2d(1→32, 3×3, pad=1) → ReLU → MaxPool(2×2)<br>
+      Conv2d(32→64, 3×3, pad=1) → ReLU → MaxPool(2×2)<br>
+      Flatten → Linear(3136→128) → ReLU → Linear(128→10)<br>
+      Output: 10 class scores (digits 0–9)
+    </p>
+    <p style="margin-top:10px;">All 6 peers use <code>torch.manual_seed(42)</code> + Kaiming normal initialization — identical starting weights. After training, only the weights change, not the architecture.</p>
+  </div>
+
+  <div class="a-card clinic">
+    <h3>🧬 Clinic Analogy — The Starting Notebook</h3>
+    <p>All 6 doctors receive <strong>the exact same blank notebook</strong> (same handwriting, same chapter headings, same empty tables). This matters because when they compare notes later, the pages line up perfectly. The numbers might differ (what they learned), but the structure is identical.</p>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="results">
+<div class="container">
+  <div class="sec-label">Section 6</div>
+  <h2 class="sec-title"><span class="icon">📈</span> Results — What Happened Over 3 Rounds</h2>
+
+  <table>
+    <tr><th>Round</th><th>Local Accuracy Range</th><th>After Aggregation</th><th>Clinic Analogy</th></tr>
+    <tr><td>Start (untrained)</td><td>~10% (random guess)</td><td>~10%</td><td>Doctors open blank notebooks</td></tr>
+    <tr><td>Round 1</td><td>88.1% – 90.0%</td><td>~89% per peer</td><td>First study session done; first master notebook shared</td></tr>
+    <tr><td>Round 2</td><td>96.2% – 96.8%</td><td>~96.5% per peer</td><td>Second round building on shared knowledge</td></tr>
+    <tr><td>Round 3</td><td>97.3% – 97.9%</td><td>~97.6% per peer</td><td>Refinement round; fine-tuning</td></tr>
+    <tr><td><strong>Final Exam</strong></td><td colspan="2"><strong>98.56%</strong> on 10,000 unseen test images</td><td>Doctors ace a test they've never seen!</td></tr>
+  </table>
+
+  <div class="info-box success">
+    <strong>Key Result</strong>
+    Each peer only saw 10,000 images (1/6 of the data). After 3 rounds of swarm aggregation, the global model performs as if it trained on the full 60,000 — achieving 98.56% on completely unseen test images, while raw patient data never left any single peer.
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="errors">
+<div class="container">
+  <div class="sec-label">Section 7</div>
+  <h2 class="sec-title"><span class="icon">🐛</span> Bugs Found & Fixed</h2>
+
+  <div class="timeline">
+    <div class="tl-step">
+      <div class="tl-dot train">1</div>
+      <h3>NumPy 2.x / PyTorch 2.2 ABI Incompatibility</h3>
+      <div class="clinic-box">
+        <div class="clinic-label">🏥 Clinic Analogy</div>
+        The doctor's glasses (NumPy 2.x) don't fit the frames (PyTorch 2.2). They can't read the flashcards. <strong>Fix:</strong> Replace the glasses with the correct older model (NumPy 1.26.4).
+      </div>
+      <div class="tech-box">
+        <div class="tech-label">⚙ Fix</div>
+        Added <code>numpy&lt;2.0</code> to <code>requirements.txt</code>. Docker rebuilt images with <code>numpy==1.26.4</code>. Error was: <code>HTTP 500: "Local training failed: Numpy is not available"</code>.
+      </div>
+    </div>
+
+    <div class="tl-step">
+      <div class="tl-dot send">2</div>
+      <h3>Wrong Peer URL When Running on Host</h3>
+      <div class="clinic-box">
+        <div class="clinic-label">🏥 Clinic Analogy</div>
+        You were dialing the clinics' internal intercom number (<code>peer1</code>) from outside the building. It doesn't work from outside. You need the public phone number (<code>localhost:8001</code>). <strong>Fix:</strong> Auto-detect which number system to use.
+      </div>
+      <div class="tech-box">
+        <div class="tech-label">⚙ Fix</div>
+        Added <code>_can_resolve_docker_peers()</code> which calls <code>socket.gethostbyname("peer1")</code>. If it resolves (inside Docker), use <code>http://peer{id}:8000</code>. Otherwise, fall back to <code>http://localhost:{8000+id}</code>. Error was: <code>Timeout waiting for all peers to be healthy</code>.
+      </div>
+    </div>
+
+    <div class="tl-step">
+      <div class="tl-dot agg">3</div>
+      <h3>Missing <code>test_loader</code> in Final Evaluation</h3>
+      <div class="clinic-box">
+        <div class="clinic-label">🏥 Clinic Analogy</div>
+        Exam day arrived but nobody brought the question paper. <strong>Fix:</strong> Download and prepare the exam before evaluation starts.
+      </div>
+      <div class="tech-box">
+        <div class="tech-label">⚙ Fix</div>
+        Added <code>test_dataset = get_test_dataset()</code> and <code>test_loader = make_dataloader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)</code> before calling <code>evaluate_final_model(peer_ids, test_loader)</code>. Error was: <code>NameError: name 'test_loader' is not defined</code>.
+      </div>
+    </div>
+
+    <div class="tl-step">
+      <div class="tl-dot train">4</div>
+      <h3>Training Timeout Too Short (30s)</h3>
+      <div class="clinic-box">
+        <div class="clinic-label">🏥 Clinic Analogy</div>
+        You gave the doctor 30 seconds to study 10,000 flashcards. That's not enough when they also need to download the flashcards for the first time. <strong>Fix:</strong> Give them 3 minutes.
+      </div>
+      <div class="tech-box">
+        <div class="tech-label">⚙ Fix</div>
+        Added <code>TRAINING_TIMEOUT_SECONDS = max(COMMUNICATION_TIMEOUT_SECONDS, 180.0)</code> and used it only for <code>POST /train</code> requests. The 30s <code>COMMUNICATION_TIMEOUT_SECONDS</code> is kept for lightweight model GET/POST calls.
+      </div>
+    </div>
+
+    <div class="tl-step">
+      <div class="tl-dot send">5</div>
+      <h3>ConnectionResetError 10054 on Peer 2 (Windows)</h3>
+      <div class="clinic-box">
+        <div class="clinic-label">🏥 Clinic Analogy</div>
+        The phone line to Doctor 2's clinic dropped mid-call. The doctor was fine and their old training (from a previous run) was already in memory — so the final exam scored the old 98.12% from that cached knowledge.
+      </div>
+      <div class="tech-box">
+        <div class="tech-label">⚙ What Happened</div>
+        Windows Docker Desktop's WSL port forwarder dropped the long-running <code>POST /train</code> connection to <code>localhost:8002</code>. The container itself stayed healthy. Because the peer containers retained weights from the prior 98.56% run, the final evaluation still returned 98.12% (slightly lower due to one un-aggregated local epoch on Peer 1). Fix: use <code>docker compose restart</code> before a fresh run to reset in-memory weights.
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<footer>
+  <p>Swarm Learning on MNIST — Implementation Report &nbsp;·&nbsp; Generated 2026-11-30</p>
+  <p style="margin-top:6px;">Print this page (Ctrl+P / ⌘+P) and select "Save as PDF" to export.</p>
+</footer>
+
+<script>
+// Highlight active nav link on scroll
+const sections=document.querySelectorAll('section');
+const links=document.querySelectorAll('#nav a');
+window.addEventListener('scroll',()=>{
+  let cur='';
+  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-80)cur=s.id;});
+  links.forEach(a=>{a.classList.toggle('active',a.getAttribute('href')==='#'+cur);});
+});
+</script>
+</body>
+</html>
