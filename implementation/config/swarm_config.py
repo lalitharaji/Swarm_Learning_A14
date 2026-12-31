@@ -7,7 +7,7 @@ PEER_ID = int(os.environ.get("PEER_ID", "1"))
 PEER_PORT = int(os.environ.get("PEER_PORT", "8000"))
 
 # --- Local training ---
-LOCAL_EPOCHS = int(os.environ.get("LOCAL_EPOCHS", "1"))
+LOCAL_EPOCHS = int(os.environ.get("LOCAL_EPOCHS", "2"))
 BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "64"))
 
 # --- Collaborative training ---

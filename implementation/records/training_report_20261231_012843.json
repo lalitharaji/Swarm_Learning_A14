@@ -1,0 +1,795 @@
+{
+  "generated_at": "2026-12-30T19:58:43.590776+00:00",
+  "configuration": {
+    "strategy": "non_iid",
+    "defense_mode": "fedavg",
+    "attack_type": "scaling",
+    "malicious_peer_id": 6,
+    "total_rounds": 3,
+    "completed_rounds": 3
+  },
+  "convergence": {
+    "first_round_accuracy": 0.0892,
+    "final_round_accuracy": 0.0892,
+    "best_round": 1,
+    "best_accuracy": 0.0892,
+    "accuracy_gain": 0.0,
+    "total_duration_seconds": 296.509,
+    "avg_round_duration_seconds": 98.836
+  },
+  "final_evaluation": {
+    "test_accuracy": 0.0892,
+    "test_accuracy_percent": 8.92,
+    "macro_precision": 0.00892,
+    "macro_recall": 0.1,
+    "macro_f1": 0.01637899375688579,
+    "asr": 0.9108,
+    "targeted_pair_rate": 1.0,
+    "targeted_pair": "4\u21925",
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        980,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1135,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1032,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1010,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        982,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        892,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        958,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1028,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        974,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1009,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "leader_audit": {
+    "distribution": {
+      "Peer 01": 1,
+      "Peer 02": 1,
+      "Peer 03": 1
+    },
+    "malicious_leader_rounds": []
+  },
+  "peer_summary": [
+    {
+      "peer_id": 1,
+      "rounds_participated": 3,
+      "times_leader": 1,
+      "times_flagged": 0,
+      "avg_trust_score": null,
+      "avg_aggregation_weight": null,
+      "avg_update_norm": 4.480854079220201
+    },
+    {
+      "peer_id": 2,
+      "rounds_participated": 3,
+      "times_leader": 1,
+      "times_flagged": 0,
+      "avg_trust_score": null,
+      "avg_aggregation_weight": null,
+      "avg_update_norm": 4.610067108467972
+    },
+    {
+      "peer_id": 3,
+      "rounds_participated": 3,
+      "times_leader": 1,
+      "times_flagged": 0,
+      "avg_trust_score": null,
+      "avg_aggregation_weight": null,
+      "avg_update_norm": 5.136688380730713
+    },
+    {
+      "peer_id": 4,
+      "rounds_participated": 3,
+      "times_leader": 0,
+      "times_flagged": 0,
+      "avg_trust_score": null,
+      "avg_aggregation_weight": null,
+      "avg_update_norm": 5.317918434901833
+    },
+    {
+      "peer_id": 5,
+      "rounds_participated": 3,
+      "times_leader": 0,
+      "times_flagged": 0,
+      "avg_trust_score": null,
+      "avg_aggregation_weight": null,
+      "avg_update_norm": 3.6240442931799373
+    },
+    {
+      "peer_id": 6,
+      "rounds_participated": 3,
+      "times_leader": 0,
+      "times_flagged": 0,
+      "avg_trust_score": null,
+      "avg_aggregation_weight": null,
+      "avg_update_norm": 14.595151890774114
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "total_rounds": 3,
+      "generated_at": "2026-12-30T19:58:43.589752+00:00",
+      "leader_id": 1,
+      "leader_election": {
+        "round": 1,
+        "leader_id": 1,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 1.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "scaling",
+      "malicious_peer_id": 6,
+      "duration_seconds": 99.73,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.0892,
+        "accuracy_delta": null,
+        "avg_local_accuracy": 0.9968114008762589,
+        "avg_loss": 0.009982501660200368
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.0892,
+        "accuracy_delta": null,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": true,
+          "local_accuracy": 0.9965374546068744,
+          "local_loss": 0.01145819266202533,
+          "update_norm": 3.863845011394725,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9964634427615899,
+          "local_loss": 0.01031278395069381,
+          "update_norm": 4.116342226659794,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 0.9942416800745194,
+          "local_loss": 0.019215418949918198,
+          "update_norm": 4.718048118818474,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 0.9936258278145695,
+          "local_loss": 0.018908437721998683,
+          "update_norm": 4.584023400384588,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.6497777474579262e-07,
+          "update_norm": 2.670641259630764,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.1698791442725458e-08,
+          "update_norm": 27.450425654806097,
+          "attack_applied": true,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 33,
+        "level_counts": {
+          "agg": 4,
+          "train": 10,
+          "attack": 3,
+          "transfer": 5,
+          "dist": 5,
+          "success": 6
+        },
+        "attack_event_count": 3,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 1,
+        "health_status": "ATTACK_DETECTED",
+        "attack_events": [
+          {
+            "ts": "01:24:56",
+            "level": "attack",
+            "message": "Peer 6: starting local training (NON_IID, ATTACK=SCALING)..."
+          },
+          {
+            "ts": "01:25:04",
+            "level": "attack",
+            "message": "Peer 6: POISONED (SCALING) \u00b7 local acc 100.00%, ||\u0394W||=27.45"
+          },
+          {
+            "ts": "01:25:05",
+            "level": "attack",
+            "message": "Peer 6 -> Leader Peer 1: sending POISONED local update"
+          }
+        ],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": [
+          {
+            "ts": "01:23:43",
+            "level": "agg",
+            "message": "Round 1/3: Peer 1 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+          }
+        ]
+      },
+      "anomalies": [
+        "Peer 06 submitted a poisoned update (scaling, ||\u0394W||=27.45)."
+      ],
+      "summary_text": "Round 1/3 elected Peer 01 (round_robin, 6 eligible) in 99.73s. Global test accuracy: 8.92% (baseline). Log status: ATTACK_DETECTED (33 events)."
+    },
+    {
+      "round": 2,
+      "total_rounds": 3,
+      "generated_at": "2026-12-30T19:58:43.589752+00:00",
+      "leader_id": 2,
+      "leader_election": {
+        "round": 2,
+        "leader_id": 2,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 1.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "scaling",
+      "malicious_peer_id": 6,
+      "duration_seconds": 99.261,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.0892,
+        "accuracy_delta": 0.0,
+        "avg_local_accuracy": 0.9927515495799707,
+        "avg_loss": 0.025610540098552587
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.0892,
+        "accuracy_delta": 0.0,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 0.9913858626805169,
+          "local_loss": 0.036896649350037176,
+          "update_norm": 5.627941984391236,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": true,
+          "local_accuracy": 0.996386561082494,
+          "local_loss": 0.012328565507739704,
+          "update_norm": 5.916486439411907,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 0.982809721398933,
+          "local_loss": 0.0594383490063898,
+          "update_norm": 6.142219010466556,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 0.9859271523178808,
+          "local_loss": 0.04497152795361367,
+          "update_norm": 6.223982977009893,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 2.8148773535184446e-05,
+          "update_norm": 5.3253147241536585,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 0.0,
+          "update_norm": 3.5988147847340846e-11,
+          "attack_applied": true,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 33,
+        "level_counts": {
+          "agg": 4,
+          "train": 10,
+          "attack": 3,
+          "transfer": 5,
+          "dist": 5,
+          "success": 6
+        },
+        "attack_event_count": 3,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 1,
+        "health_status": "ATTACK_DETECTED",
+        "attack_events": [
+          {
+            "ts": "01:26:35",
+            "level": "attack",
+            "message": "Peer 6: starting local training (NON_IID, ATTACK=SCALING)..."
+          },
+          {
+            "ts": "01:26:43",
+            "level": "attack",
+            "message": "Peer 6: POISONED (SCALING) \u00b7 local acc 100.00%, ||\u0394W||=0.00"
+          },
+          {
+            "ts": "01:26:44",
+            "level": "attack",
+            "message": "Peer 6 -> Leader Peer 2: sending POISONED local update"
+          }
+        ],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": [
+          {
+            "ts": "01:25:22",
+            "level": "agg",
+            "message": "Round 2/3: Peer 2 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+          }
+        ]
+      },
+      "anomalies": [
+        "Peer 06 submitted a poisoned update (scaling, ||\u0394W||=0.00)."
+      ],
+      "summary_text": "Round 2/3 elected Peer 02 (round_robin, 6 eligible) in 99.26s. Global test accuracy: 8.92% (+0.00%). Log status: ATTACK_DETECTED (33 events)."
+    },
+    {
+      "round": 3,
+      "total_rounds": 3,
+      "generated_at": "2026-12-30T19:58:43.589752+00:00",
+      "leader_id": 3,
+      "leader_election": {
+        "round": 3,
+        "leader_id": 3,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 1.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "scaling",
+      "malicious_peer_id": 6,
+      "duration_seconds": 97.518,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.0892,
+        "accuracy_delta": 0.0,
+        "avg_local_accuracy": 0.99684155684151,
+        "avg_loss": 0.009805039954532854
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.0892,
+        "accuracy_delta": 0.0,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 0.9962840976268896,
+          "local_loss": 0.011415444347738715,
+          "update_norm": 3.950775241874642,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9970784961943568,
+          "local_loss": 0.008866970100114798,
+          "update_norm": 3.7973726593322144,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": true,
+          "local_accuracy": 0.9935642306715218,
+          "local_loss": 0.020839667536965947,
+          "update_norm": 4.549798012907109,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 0.9941225165562914,
+          "local_loss": 0.017701329219629927,
+          "update_norm": 5.1457489273110175,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 6.81625221012395e-06,
+          "update_norm": 2.87617689575539,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.2270537615073331e-08,
+          "update_norm": 16.335030017480253,
+          "attack_applied": true,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 33,
+        "level_counts": {
+          "agg": 4,
+          "train": 10,
+          "attack": 3,
+          "transfer": 5,
+          "dist": 5,
+          "success": 6
+        },
+        "attack_event_count": 3,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 1,
+        "health_status": "ATTACK_DETECTED",
+        "attack_events": [
+          {
+            "ts": "01:28:14",
+            "level": "attack",
+            "message": "Peer 6: starting local training (NON_IID, ATTACK=SCALING)..."
+          },
+          {
+            "ts": "01:28:22",
+            "level": "attack",
+            "message": "Peer 6: POISONED (SCALING) \u00b7 local acc 100.00%, ||\u0394W||=16.34"
+          },
+          {
+            "ts": "01:28:23",
+            "level": "attack",
+            "message": "Peer 6 -> Leader Peer 3: sending POISONED local update"
+          }
+        ],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": [
+          {
+            "ts": "01:27:02",
+            "level": "agg",
+            "message": "Round 3/3: Peer 3 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+          }
+        ]
+      },
+      "anomalies": [
+        "Peer 06 submitted a poisoned update (scaling, ||\u0394W||=16.34)."
+      ],
+      "summary_text": "Round 3/3 elected Peer 03 (round_robin, 6 eligible) in 97.52s. Global test accuracy: 8.92% (+0.00%). Log status: ATTACK_DETECTED (33 events)."
+    }
+  ],
+  "log_analysis": {
+    "total_events": 105,
+    "level_counts": {
+      "attack": 11,
+      "info": 3,
+      "success": 19,
+      "agg": 12,
+      "train": 30,
+      "transfer": 15,
+      "dist": 15
+    },
+    "attack_event_count": 11,
+    "error_event_count": 0,
+    "trust_event_count": 0,
+    "leader_event_count": 3,
+    "health_status": "ATTACK_DETECTED",
+    "attack_events": [
+      {
+        "ts": "01:23:42",
+        "level": "attack",
+        "message": "Experiment started: 3 rounds, strategy=NON_IID, defense=FEDAVG, peers=6, attack=SCALING on Peer 6"
+      },
+      {
+        "ts": "01:24:56",
+        "level": "attack",
+        "message": "Peer 6: starting local training (NON_IID, ATTACK=SCALING)..."
+      },
+      {
+        "ts": "01:25:04",
+        "level": "attack",
+        "message": "Peer 6: POISONED (SCALING) \u00b7 local acc 100.00%, ||\u0394W||=27.45"
+      },
+      {
+        "ts": "01:25:05",
+        "level": "attack",
+        "message": "Peer 6 -> Leader Peer 1: sending POISONED local update"
+      },
+      {
+        "ts": "01:26:35",
+        "level": "attack",
+        "message": "Peer 6: starting local training (NON_IID, ATTACK=SCALING)..."
+      },
+      {
+        "ts": "01:26:43",
+        "level": "attack",
+        "message": "Peer 6: POISONED (SCALING) \u00b7 local acc 100.00%, ||\u0394W||=0.00"
+      },
+      {
+        "ts": "01:26:44",
+        "level": "attack",
+        "message": "Peer 6 -> Leader Peer 2: sending POISONED local update"
+      },
+      {
+        "ts": "01:28:14",
+        "level": "attack",
+        "message": "Peer 6: starting local training (NON_IID, ATTACK=SCALING)..."
+      },
+      {
+        "ts": "01:28:22",
+        "level": "attack",
+        "message": "Peer 6: POISONED (SCALING) \u00b7 local acc 100.00%, ||\u0394W||=16.34"
+      },
+      {
+        "ts": "01:28:23",
+        "level": "attack",
+        "message": "Peer 6 -> Leader Peer 3: sending POISONED local update"
+      },
+      {
+        "ts": "01:28:43",
+        "level": "attack",
+        "message": "Final global test accuracy under SCALING: 8.92% (ASR: 91.08%)"
+      }
+    ],
+    "error_events": [],
+    "trust_events": [],
+    "leader_events": [
+      {
+        "ts": "01:23:43",
+        "level": "agg",
+        "message": "Round 1/3: Peer 1 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+      },
+      {
+        "ts": "01:25:22",
+        "level": "agg",
+        "message": "Round 2/3: Peer 2 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+      },
+      {
+        "ts": "01:27:02",
+        "level": "agg",
+        "message": "Round 3/3: Peer 3 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+      }
+    ]
+  },
+  "summary_text": "Completed 3/3 rounds (NON_IID, FEDAVG, attack=SCALING) in 296.51s. Final test accuracy: 8.92%. Log Analyzer status: ATTACK_DETECTED (105 events, 11 security alerts, 0 errors)."
+}

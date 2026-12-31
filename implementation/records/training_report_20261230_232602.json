@@ -1,0 +1,3033 @@
+{
+  "generated_at": "2026-12-30T17:56:02.953644+00:00",
+  "configuration": {
+    "strategy": "non_iid",
+    "defense_mode": "fedavg",
+    "attack_type": "label_flipping",
+    "malicious_peer_id": 6,
+    "total_rounds": 20,
+    "completed_rounds": 20
+  },
+  "convergence": {
+    "first_round_accuracy": 0.6845,
+    "final_round_accuracy": 0.7896,
+    "best_round": 18,
+    "best_accuracy": 0.7903,
+    "accuracy_gain": 0.10509999999999997,
+    "total_duration_seconds": 2254.464,
+    "avg_round_duration_seconds": 112.723
+  },
+  "final_evaluation": {
+    "test_accuracy": 0.7896,
+    "test_accuracy_percent": 78.96,
+    "macro_precision": 0.7902492271029885,
+    "macro_recall": 0.780887612121308,
+    "macro_f1": 0.7642282323351492,
+    "asr": 0.0179,
+    "targeted_pair_rate": 0.07848837209302326,
+    "targeted_pair": "2\u21923",
+    "confusion_matrix": [
+      [
+        945,
+        3,
+        1,
+        0,
+        13,
+        7,
+        0,
+        4,
+        3,
+        4
+      ],
+      [
+        6,
+        1114,
+        6,
+        3,
+        0,
+        0,
+        3,
+        0,
+        2,
+        1
+      ],
+      [
+        15,
+        16,
+        881,
+        81,
+        4,
+        10,
+        2,
+        23,
+        0,
+        0
+      ],
+      [
+        3,
+        1,
+        0,
+        967,
+        1,
+        16,
+        0,
+        20,
+        2,
+        0
+      ],
+      [
+        12,
+        14,
+        37,
+        0,
+        473,
+        7,
+        26,
+        8,
+        76,
+        329
+      ],
+      [
+        10,
+        64,
+        0,
+        57,
+        78,
+        190,
+        20,
+        9,
+        463,
+        1
+      ],
+      [
+        0,
+        9,
+        4,
+        3,
+        10,
+        1,
+        917,
+        0,
+        13,
+        1
+      ],
+      [
+        26,
+        0,
+        43,
+        4,
+        8,
+        5,
+        1,
+        930,
+        0,
+        11
+      ],
+      [
+        10,
+        8,
+        1,
+        30,
+        31,
+        25,
+        21,
+        15,
+        832,
+        1
+      ],
+      [
+        60,
+        1,
+        2,
+        0,
+        7,
+        1,
+        0,
+        244,
+        47,
+        647
+      ]
+    ]
+  },
+  "leader_audit": {
+    "distribution": {
+      "Peer 01": 4,
+      "Peer 02": 4,
+      "Peer 03": 3,
+      "Peer 04": 3,
+      "Peer 05": 3,
+      "Peer 06": 3
+    },
+    "malicious_leader_rounds": [
+      6,
+      12,
+      18
+    ]
+  },
+  "peer_summary": [
+    {
+      "peer_id": 1,
+      "rounds_participated": 20,
+      "times_leader": 4,
+      "times_flagged": 0,
+      "avg_trust_score": null,
+      "avg_aggregation_weight": null,
+      "avg_update_norm": null
+    },
+    {
+      "peer_id": 2,
+      "rounds_participated": 20,
+      "times_leader": 4,
+      "times_flagged": 0,
+      "avg_trust_score": null,
+      "avg_aggregation_weight": null,
+      "avg_update_norm": null
+    },
+    {
+      "peer_id": 3,
+      "rounds_participated": 20,
+      "times_leader": 3,
+      "times_flagged": 0,
+      "avg_trust_score": null,
+      "avg_aggregation_weight": null,
+      "avg_update_norm": null
+    },
+    {
+      "peer_id": 4,
+      "rounds_participated": 20,
+      "times_leader": 3,
+      "times_flagged": 0,
+      "avg_trust_score": null,
+      "avg_aggregation_weight": null,
+      "avg_update_norm": null
+    },
+    {
+      "peer_id": 5,
+      "rounds_participated": 20,
+      "times_leader": 3,
+      "times_flagged": 0,
+      "avg_trust_score": null,
+      "avg_aggregation_weight": null,
+      "avg_update_norm": null
+    },
+    {
+      "peer_id": 6,
+      "rounds_participated": 20,
+      "times_leader": 3,
+      "times_flagged": 0,
+      "avg_trust_score": null,
+      "avg_aggregation_weight": null,
+      "avg_update_norm": null
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.947743+00:00",
+      "leader_id": 1,
+      "leader_election": {
+        "round": 1,
+        "leader_id": 1,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 1.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 119.172,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.6845,
+        "accuracy_delta": null,
+        "avg_local_accuracy": 0.9993215653621822,
+        "avg_loss": 0.0017307996695207237
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.6845,
+        "accuracy_delta": null,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": true,
+          "local_accuracy": 0.9986487627734144,
+          "local_loss": 0.003978759595343633,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9984623664180826,
+          "local_loss": 0.0028792742291812072,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 0.9989838258955034,
+          "local_loss": 0.002767299565960796,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 0.9998344370860928,
+          "local_loss": 0.0007160386037671531,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 9.108967395771898e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 3.431705547578131e-05,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 33,
+        "level_counts": {
+          "agg": 4,
+          "train": 11,
+          "attack": 1,
+          "transfer": 6,
+          "dist": 5,
+          "success": 6
+        },
+        "attack_event_count": 1,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 1,
+        "health_status": "ATTACK_DETECTED",
+        "attack_events": [
+          {
+            "ts": "22:49:51",
+            "level": "attack",
+            "message": "Peer 6: starting local training (NON_IID, ATTACK=LABEL_FLIPPING)..."
+          }
+        ],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": [
+          {
+            "ts": "22:48:22",
+            "level": "agg",
+            "message": "Round 1/20: Peer 1 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+          }
+        ]
+      },
+      "anomalies": [],
+      "summary_text": "Round 1/20 elected Peer 01 (round_robin, 6 eligible) in 119.17s. Global test accuracy: 68.45% (baseline). Log status: ATTACK_DETECTED (33 events)."
+    },
+    {
+      "round": 2,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.947743+00:00",
+      "leader_id": 2,
+      "leader_election": {
+        "round": 2,
+        "leader_id": 2,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 1.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 117.087,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7401,
+        "accuracy_delta": 0.05559999999999998,
+        "avg_local_accuracy": 0.9993082089054894,
+        "avg_loss": 0.0022341203323476616
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7401,
+        "accuracy_delta": 0.05559999999999998,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 0.9982265011401064,
+          "local_loss": 0.008211917267526576,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": true,
+          "local_accuracy": 0.9986161297762743,
+          "local_loss": 0.002502864289239273,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.6168989305225863e-05,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 0.9990066225165563,
+          "local_loss": 0.002671782799911431,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 3.9443828658984344e-08,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.9492042748035466e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 33,
+        "level_counts": {
+          "agg": 4,
+          "train": 11,
+          "attack": 1,
+          "transfer": 6,
+          "dist": 5,
+          "success": 6
+        },
+        "attack_event_count": 1,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 1,
+        "health_status": "ATTACK_DETECTED",
+        "attack_events": [
+          {
+            "ts": "22:51:51",
+            "level": "attack",
+            "message": "Peer 6: starting local training (NON_IID, ATTACK=LABEL_FLIPPING)..."
+          }
+        ],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": [
+          {
+            "ts": "22:50:21",
+            "level": "agg",
+            "message": "Round 2/20: Peer 2 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+          }
+        ]
+      },
+      "anomalies": [],
+      "summary_text": "Round 2/20 elected Peer 02 (round_robin, 6 eligible) in 117.09s. Global test accuracy: 74.01% (+5.56%). Log status: ATTACK_DETECTED (33 events)."
+    },
+    {
+      "round": 3,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.947743+00:00",
+      "leader_id": 3,
+      "leader_election": {
+        "round": 3,
+        "leader_id": 3,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 1.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 115.267,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7513,
+        "accuracy_delta": 0.011199999999999988,
+        "avg_local_accuracy": 0.9995673830522872,
+        "avg_loss": 0.0013410581155591922
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7513,
+        "accuracy_delta": 0.011199999999999988,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 0.9988176674267376,
+          "local_loss": 0.00406625676757455,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9990005381717537,
+          "local_loss": 0.002526041534433308,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": true,
+          "local_accuracy": 1.0,
+          "local_loss": 5.556555773957456e-05,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 0.9995860927152318,
+          "local_loss": 0.0013980306115454477,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.9528040824771906e-08,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 4.346940214474423e-07,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 33,
+        "level_counts": {
+          "agg": 4,
+          "train": 11,
+          "attack": 1,
+          "transfer": 6,
+          "dist": 5,
+          "success": 6
+        },
+        "attack_event_count": 1,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 1,
+        "health_status": "ATTACK_DETECTED",
+        "attack_events": [
+          {
+            "ts": "22:53:46",
+            "level": "attack",
+            "message": "Peer 6: starting local training (NON_IID, ATTACK=LABEL_FLIPPING)..."
+          }
+        ],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": [
+          {
+            "ts": "22:52:18",
+            "level": "agg",
+            "message": "Round 3/20: Peer 3 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+          }
+        ]
+      },
+      "anomalies": [],
+      "summary_text": "Round 3/20 elected Peer 03 (round_robin, 6 eligible) in 115.27s. Global test accuracy: 75.13% (+1.12%). Log status: ATTACK_DETECTED (33 events)."
+    },
+    {
+      "round": 4,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.947743+00:00",
+      "leader_id": 4,
+      "leader_election": {
+        "round": 4,
+        "leader_id": 4,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 1.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 117.796,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7495,
+        "accuracy_delta": -0.0017999999999999128,
+        "avg_local_accuracy": 0.9995848890026581,
+        "avg_loss": 0.0014131933355012347
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7495,
+        "accuracy_delta": -0.0017999999999999128,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 0.9992399290600456,
+          "local_loss": 0.004415902982919475,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9987698931344661,
+          "local_loss": 0.002643906717122549,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 0.9998306376492506,
+          "local_loss": 0.0004897293187733178,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": true,
+          "local_accuracy": 0.9996688741721854,
+          "local_loss": 0.0009295105279306598,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 2.2527709421515466e-08,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 8.793855198511601e-08,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 33,
+        "level_counts": {
+          "agg": 4,
+          "train": 11,
+          "attack": 1,
+          "transfer": 6,
+          "dist": 5,
+          "success": 6
+        },
+        "attack_event_count": 1,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 1,
+        "health_status": "ATTACK_DETECTED",
+        "attack_events": [
+          {
+            "ts": "22:55:42",
+            "level": "attack",
+            "message": "Peer 6: starting local training (NON_IID, ATTACK=LABEL_FLIPPING)..."
+          }
+        ],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": [
+          {
+            "ts": "22:54:13",
+            "level": "agg",
+            "message": "Round 4/20: Peer 4 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+          }
+        ]
+      },
+      "anomalies": [],
+      "summary_text": "Round 4/20 elected Peer 04 (round_robin, 6 eligible) in 117.80s. Global test accuracy: 74.95% (-0.18%). Log status: ATTACK_DETECTED (33 events)."
+    },
+    {
+      "round": 5,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.947743+00:00",
+      "leader_id": 5,
+      "leader_election": {
+        "round": 5,
+        "leader_id": 5,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 1.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 118.564,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7477,
+        "accuracy_delta": -0.0018000000000000238,
+        "avg_local_accuracy": 0.9997890824112199,
+        "avg_loss": 0.000574977107928155
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7477,
+        "accuracy_delta": -0.0018000000000000238,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 3.093986052027994e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9992311832090413,
+          "local_loss": 0.0018388927538071894,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.8964945273677357e-05,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 0.9995033112582782,
+          "local_loss": 0.0015888115798279592,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": true,
+          "local_accuracy": 1.0,
+          "local_loss": 2.8200428941701818e-08,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 7.118217913458484e-08,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 33,
+        "level_counts": {
+          "agg": 4,
+          "train": 11,
+          "attack": 1,
+          "transfer": 6,
+          "dist": 5,
+          "success": 6
+        },
+        "attack_event_count": 1,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 1,
+        "health_status": "ATTACK_DETECTED",
+        "attack_events": [
+          {
+            "ts": "22:57:40",
+            "level": "attack",
+            "message": "Peer 6: starting local training (NON_IID, ATTACK=LABEL_FLIPPING)..."
+          }
+        ],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": [
+          {
+            "ts": "22:56:11",
+            "level": "agg",
+            "message": "Round 5/20: Peer 5 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+          }
+        ]
+      },
+      "anomalies": [],
+      "summary_text": "Round 5/20 elected Peer 05 (round_robin, 6 eligible) in 118.56s. Global test accuracy: 74.77% (-0.18%). Log status: ATTACK_DETECTED (33 events)."
+    },
+    {
+      "round": 6,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.947743+00:00",
+      "leader_id": 6,
+      "leader_election": {
+        "round": 6,
+        "leader_id": 6,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 1.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 117.775,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7652,
+        "accuracy_delta": 0.01749999999999996,
+        "avg_local_accuracy": 0.9996731203249619,
+        "avg_loss": 0.0008405599327496552
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7652,
+        "accuracy_delta": 0.01749999999999996,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 0.9989021197533992,
+          "local_loss": 0.0025844395544706088,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.999384946567233,
+          "local_loss": 0.0016447505895341595,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 6.656447039197135e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 0.999751655629139,
+          "local_loss": 0.0008074844053154496,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.5405989102488094e-08,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": true,
+          "local_accuracy": 1.0,
+          "local_loss": 1.3194149414261274e-08,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 32,
+        "level_counts": {
+          "train": 11,
+          "attack": 1,
+          "transfer": 6,
+          "agg": 3,
+          "dist": 5,
+          "success": 6
+        },
+        "attack_event_count": 1,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "ATTACK_DETECTED",
+        "attack_events": [
+          {
+            "ts": "22:59:38",
+            "level": "attack",
+            "message": "Peer 6: starting local training (NON_IID, ATTACK=LABEL_FLIPPING)..."
+          }
+        ],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [
+        "Compromised Peer 06 (label_flipping) was elected as Round Leader."
+      ],
+      "summary_text": "Round 6/20 elected Peer 06 (round_robin, 6 eligible) in 117.78s. Global test accuracy: 76.52% (+1.75%). Log status: ATTACK_DETECTED (32 events)."
+    },
+    {
+      "round": 7,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.947743+00:00",
+      "leader_id": 1,
+      "leader_election": {
+        "round": 7,
+        "leader_id": 1,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 1.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 113.475,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7634,
+        "accuracy_delta": -0.0018000000000000238,
+        "avg_local_accuracy": 0.9997439236035869,
+        "avg_loss": 0.001486425575072551
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7634,
+        "accuracy_delta": -0.0018000000000000238,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": true,
+          "local_accuracy": 0.999155476733384,
+          "local_loss": 0.005378127719900389,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9993080648881372,
+          "local_loss": 0.0034360383075937423,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 7.099064359840149e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 9.726565628197375e-05,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 6.121662777437423e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.6580636582426562e-08,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [],
+      "summary_text": "Round 7/20 elected Peer 01 (round_robin, 6 eligible) in 113.47s. Global test accuracy: 76.34% (-0.18%). Log status: HEALTHY (0 events)."
+    },
+    {
+      "round": 8,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.949749+00:00",
+      "leader_id": 2,
+      "leader_election": {
+        "round": 8,
+        "leader_id": 2,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 1.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 113.911,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7688,
+        "accuracy_delta": 0.005400000000000071,
+        "avg_local_accuracy": 0.9995106379168125,
+        "avg_loss": 0.0014821670610702371
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7688,
+        "accuracy_delta": 0.005400000000000071,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 0.9992399290600456,
+          "local_loss": 0.0024822410759962944,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": true,
+          "local_accuracy": 0.9992311832090413,
+          "local_loss": 0.001686866768671107,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 9.013336065210611e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 0.998592715231788,
+          "local_loss": 0.0047148493297253236,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 4.632054990931662e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 2.7223908494797687e-08,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [],
+      "summary_text": "Round 8/20 elected Peer 02 (round_robin, 6 eligible) in 113.91s. Global test accuracy: 76.88% (+0.54%). Log status: HEALTHY (0 events)."
+    },
+    {
+      "round": 9,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.949749+00:00",
+      "leader_id": 3,
+      "leader_election": {
+        "round": 9,
+        "leader_id": 3,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 1.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 118.495,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7767,
+        "accuracy_delta": 0.007899999999999907,
+        "avg_local_accuracy": 0.9998258523810599,
+        "avg_loss": 0.00042854803965076044
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7767,
+        "accuracy_delta": 0.007899999999999907,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 0.9994932860400304,
+          "local_loss": 0.001306785515507476,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9994618282463289,
+          "local_loss": 0.0012280118136836357,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": true,
+          "local_accuracy": 1.0,
+          "local_loss": 4.295324182064918e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 3.218251853075412e-05,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 5.897176839135542e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 7.168823792149948e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [],
+      "summary_text": "Round 9/20 elected Peer 03 (round_robin, 6 eligible) in 118.49s. Global test accuracy: 77.67% (+0.79%). Log status: HEALTHY (0 events)."
+    },
+    {
+      "round": 10,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.949749+00:00",
+      "leader_id": 4,
+      "leader_election": {
+        "round": 10,
+        "leader_id": 4,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 1.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 108.548,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7774,
+        "accuracy_delta": 0.0007000000000000339,
+        "avg_local_accuracy": 0.9998590502549908,
+        "avg_loss": 0.0005146178655080234
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7774,
+        "accuracy_delta": 0.0007000000000000339,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.4798239629424947e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9991543015299454,
+          "local_loss": 0.002903526020653055,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 8.02806148349445e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": true,
+          "local_accuracy": 1.0,
+          "local_loss": 0.0001746688692746084,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.1631167137494915e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 3.254557327238116e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [],
+      "summary_text": "Round 10/20 elected Peer 04 (round_robin, 6 eligible) in 108.55s. Global test accuracy: 77.74% (+0.07%). Log status: HEALTHY (0 events)."
+    },
+    {
+      "round": 11,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.949749+00:00",
+      "leader_id": 5,
+      "leader_election": {
+        "round": 11,
+        "leader_id": 5,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 1.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 115.269,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7807,
+        "accuracy_delta": 0.0032999999999999696,
+        "avg_local_accuracy": 0.9998580669586813,
+        "avg_loss": 0.00043477069960492896
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7807,
+        "accuracy_delta": 0.0032999999999999696,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 2.719132343426872e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9992311832090413,
+          "local_loss": 0.002259052187591237,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.062557836385832e-05,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 0.9999172185430464,
+          "local_loss": 0.0003362250963329893,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": true,
+          "local_accuracy": 1.0,
+          "local_loss": 1.0814942456741182e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.1215038165808836e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [],
+      "summary_text": "Round 11/20 elected Peer 05 (round_robin, 6 eligible) in 115.27s. Global test accuracy: 78.07% (+0.33%). Log status: HEALTHY (0 events)."
+    },
+    {
+      "round": 12,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.949749+00:00",
+      "leader_id": 6,
+      "leader_election": {
+        "round": 12,
+        "leader_id": 6,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 1.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 106.172,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7776,
+        "accuracy_delta": -0.0030999999999999917,
+        "avg_local_accuracy": 0.9996120021479774,
+        "avg_loss": 0.0016452557108133762
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7776,
+        "accuracy_delta": -0.0030999999999999917,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 0.9989021197533992,
+          "local_loss": 0.005594495017865255,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9987698931344661,
+          "local_loss": 0.004162153383268783,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 6.936119546898143e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 0.00010794831819677793,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 3.2648895766928327e-10,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": true,
+          "local_accuracy": 1.0,
+          "local_loss": 1.0995135858373264e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [
+        "Compromised Peer 06 (label_flipping) was elected as Round Leader."
+      ],
+      "summary_text": "Round 12/20 elected Peer 06 (round_robin, 6 eligible) in 106.17s. Global test accuracy: 77.76% (-0.31%). Log status: HEALTHY (0 events)."
+    },
+    {
+      "round": 13,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.950294+00:00",
+      "leader_id": 1,
+      "leader_election": {
+        "round": 13,
+        "leader_id": 1,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 1.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 110.706,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7752,
+        "accuracy_delta": -0.0023999999999999577,
+        "avg_local_accuracy": 0.9997514942511526,
+        "avg_loss": 0.000554977554706524
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7752,
+        "accuracy_delta": -0.0023999999999999577,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": true,
+          "local_accuracy": 0.9996621906933536,
+          "local_loss": 0.0006360378474683751,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9988467748135619,
+          "local_loss": 0.002679845544054876,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 6.957076135228762e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 7.021504776178757e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.2447388923535005e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 2.111065593339111e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [],
+      "summary_text": "Round 13/20 elected Peer 01 (round_robin, 6 eligible) in 110.71s. Global test accuracy: 77.52% (-0.24%). Log status: HEALTHY (0 events)."
+    },
+    {
+      "round": 14,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.950294+00:00",
+      "leader_id": 2,
+      "leader_election": {
+        "round": 14,
+        "leader_id": 2,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 1.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 111.23,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7683,
+        "accuracy_delta": -0.006900000000000017,
+        "avg_local_accuracy": 0.9997890824112199,
+        "avg_loss": 0.0009233998878075463
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7683,
+        "accuracy_delta": -0.006900000000000017,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.1816247738855154e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": true,
+          "local_accuracy": 0.9992311832090413,
+          "local_loss": 0.0036098601499199227,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 8.46541814449247e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 0.9995033112582782,
+          "local_loss": 0.0019208867069442368,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 4.305558992297132e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.1215037471125845e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [],
+      "summary_text": "Round 14/20 elected Peer 02 (round_robin, 6 eligible) in 111.23s. Global test accuracy: 76.83% (-0.69%). Log status: HEALTHY (0 events)."
+    },
+    {
+      "round": 15,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.950611+00:00",
+      "leader_id": 3,
+      "leader_election": {
+        "round": 15,
+        "leader_id": 3,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 1.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 110.562,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.765,
+        "accuracy_delta": -0.0032999999999999696,
+        "avg_local_accuracy": 0.9997783832521122,
+        "avg_loss": 0.0007996127904330076
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.765,
+        "accuracy_delta": -0.0032999999999999696,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 0.9997466430200151,
+          "local_loss": 0.0010910313177731781,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9989236564926578,
+          "local_loss": 0.0036882282872281115,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": true,
+          "local_accuracy": 1.0,
+          "local_loss": 6.3571323816863314e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.205788581554907e-05,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.5916329796229327e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 5.277665405481826e-10,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [],
+      "summary_text": "Round 15/20 elected Peer 03 (round_robin, 6 eligible) in 110.56s. Global test accuracy: 76.50% (-0.33%). Log status: HEALTHY (0 events)."
+    },
+    {
+      "round": 16,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.950611+00:00",
+      "leader_id": 4,
+      "leader_election": {
+        "round": 16,
+        "leader_id": 4,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 1.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 105.212,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7744,
+        "accuracy_delta": 0.009399999999999964,
+        "avg_local_accuracy": 0.9998502178328309,
+        "avg_loss": 0.0006091318298579457
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7744,
+        "accuracy_delta": 0.009399999999999964,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 0.9994088337133687,
+          "local_loss": 0.0027785190787644504,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9996924732836165,
+          "local_loss": 0.0008542039603716221,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 5.6445919507243215e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": true,
+          "local_accuracy": 1.0,
+          "local_loss": 1.642304336654633e-05,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 4.081112031679353e-11,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 2.638832106362118e-10,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [],
+      "summary_text": "Round 16/20 elected Peer 04 (round_robin, 6 eligible) in 105.21s. Global test accuracy: 77.44% (+0.94%). Log status: HEALTHY (0 events)."
+    },
+    {
+      "round": 17,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.950611+00:00",
+      "leader_id": 5,
+      "leader_election": {
+        "round": 17,
+        "leader_id": 5,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 1.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 105.916,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7632,
+        "accuracy_delta": -0.011199999999999988,
+        "avg_local_accuracy": 0.9995050845435918,
+        "avg_loss": 0.0020676351574934913
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7632,
+        "accuracy_delta": -0.011199999999999988,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 0.9981420488134448,
+          "local_loss": 0.007696167917981128,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9993080648881372,
+          "local_loss": 0.0035627479581158265,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 0.9997459564738759,
+          "local_loss": 0.0007534520883115599,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 0.9998344370860928,
+          "local_loss": 0.0003934421782010458,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": true,
+          "local_accuracy": 1.0,
+          "local_loss": 4.2851672562207867e-10,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 3.7383466319875677e-10,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [],
+      "summary_text": "Round 17/20 elected Peer 05 (round_robin, 6 eligible) in 105.92s. Global test accuracy: 76.32% (-1.12%). Log status: HEALTHY (0 events)."
+    },
+    {
+      "round": 18,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.950611+00:00",
+      "leader_id": 6,
+      "leader_election": {
+        "round": 18,
+        "leader_id": 6,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 1.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 111.96,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7903,
+        "accuracy_delta": 0.027100000000000013,
+        "avg_local_accuracy": 0.9998846774813561,
+        "avg_loss": 0.000348976765005677
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7903,
+        "accuracy_delta": 0.027100000000000013,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 3.933027996729433e-07,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9993080648881372,
+          "local_loss": 0.002072619188983912,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 6.585362697963424e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.4262306840034382e-05,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.4283891867624487e-10,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": true,
+          "local_accuracy": 1.0,
+          "local_loss": 2.858735606555281e-10,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [
+        "Compromised Peer 06 (label_flipping) was elected as Round Leader."
+      ],
+      "summary_text": "Round 18/20 elected Peer 06 (round_robin, 6 eligible) in 111.96s. Global test accuracy: 79.03% (+2.71%). Log status: HEALTHY (0 events)."
+    },
+    {
+      "round": 19,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.950611+00:00",
+      "leader_id": 1,
+      "leader_election": {
+        "round": 19,
+        "leader_id": 1,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 1.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 107.637,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7805,
+        "accuracy_delta": -0.009800000000000031,
+        "avg_local_accuracy": 0.9998590502549908,
+        "avg_loss": 0.000618345268749711
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7805,
+        "accuracy_delta": -0.009800000000000031,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": true,
+          "local_accuracy": 1.0,
+          "local_loss": 1.2993429308430734e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": false,
+          "local_accuracy": 0.9991543015299454,
+          "local_loss": 0.0036864388515415445,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 9.439104886578285e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.2891872204164679e-05,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 2.2650129449755353e-09,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.7592219066850856e-10,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [],
+      "summary_text": "Round 19/20 elected Peer 01 (round_robin, 6 eligible) in 107.64s. Global test accuracy: 78.05% (-0.98%). Log status: HEALTHY (0 events)."
+    },
+    {
+      "round": 20,
+      "total_rounds": 20,
+      "generated_at": "2026-12-30T17:56:02.950611+00:00",
+      "leader_id": 2,
+      "leader_election": {
+        "round": 20,
+        "leader_id": 2,
+        "method": "round_robin",
+        "eligible_leaders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "probabilities": {
+          "1": 0.0,
+          "2": 1.0,
+          "3": 0.0,
+          "4": 0.0,
+          "5": 0.0,
+          "6": 0.0
+        }
+      },
+      "strategy": "non_iid",
+      "defense_mode": "fedavg",
+      "attack_type": "label_flipping",
+      "malicious_peer_id": 6,
+      "duration_seconds": 109.71,
+      "verification_passed": true,
+      "metrics": {
+        "global_test_accuracy": 0.7896,
+        "accuracy_delta": 0.009099999999999997,
+        "avg_local_accuracy": 0.9997821685758951,
+        "avg_loss": 0.0008301116632761936
+      },
+      "aggregated": {
+        "global_test_accuracy": 0.7896,
+        "accuracy_delta": 0.009099999999999997,
+        "aggregation_weights": {},
+        "verification_passed": true
+      },
+      "trust_scores": {},
+      "peers": [
+        {
+          "peer_id": 1,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 2.645755738871107e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 2,
+          "is_leader": true,
+          "local_accuracy": 0.9986930114553701,
+          "local_loss": 0.00496732858793166,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 3,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 6.833310867929867e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 4,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 3.861637472945806e-06,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 5,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 4.897332905519765e-10,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        },
+        {
+          "peer_id": 6,
+          "is_leader": false,
+          "local_accuracy": 1.0,
+          "local_loss": 1.9791246466591246e-10,
+          "update_norm": null,
+          "attack_applied": false,
+          "trust_score": null,
+          "aggregation_weight": null,
+          "flagged": false
+        }
+      ],
+      "trust_summary": null,
+      "log_analysis": {
+        "total_events": 0,
+        "level_counts": {},
+        "attack_event_count": 0,
+        "error_event_count": 0,
+        "trust_event_count": 0,
+        "leader_event_count": 0,
+        "health_status": "HEALTHY",
+        "attack_events": [],
+        "error_events": [],
+        "trust_events": [],
+        "leader_events": []
+      },
+      "anomalies": [],
+      "summary_text": "Round 20/20 elected Peer 02 (round_robin, 6 eligible) in 109.71s. Global test accuracy: 78.96% (+0.91%). Log status: HEALTHY (0 events)."
+    }
+  ],
+  "log_analysis": {
+    "total_events": 200,
+    "level_counts": {
+      "agg": 23,
+      "train": 66,
+      "attack": 8,
+      "transfer": 36,
+      "dist": 30,
+      "success": 36,
+      "info": 1
+    },
+    "attack_event_count": 8,
+    "error_event_count": 0,
+    "trust_event_count": 0,
+    "leader_event_count": 6,
+    "health_status": "ATTACK_DETECTED",
+    "attack_events": [
+      {
+        "ts": "23:16:26",
+        "level": "attack",
+        "message": "Peer 6: starting local training (NON_IID, ATTACK=LABEL_FLIPPING)..."
+      },
+      {
+        "ts": "23:18:15",
+        "level": "attack",
+        "message": "Peer 6: starting local training (NON_IID, ATTACK=LABEL_FLIPPING)..."
+      },
+      {
+        "ts": "23:20:00",
+        "level": "attack",
+        "message": "Peer 6: starting local training (NON_IID, ATTACK=LABEL_FLIPPING)..."
+      },
+      {
+        "ts": "23:20:27",
+        "level": "attack",
+        "message": "Round 18/20: WARNING \u2014 Compromised Peer 6 elected as Leader!"
+      },
+      {
+        "ts": "23:21:50",
+        "level": "attack",
+        "message": "Peer 6: starting local training (NON_IID, ATTACK=LABEL_FLIPPING)..."
+      },
+      {
+        "ts": "23:23:38",
+        "level": "attack",
+        "message": "Peer 6: starting local training (NON_IID, ATTACK=LABEL_FLIPPING)..."
+      },
+      {
+        "ts": "23:25:28",
+        "level": "attack",
+        "message": "Peer 6: starting local training (NON_IID, ATTACK=LABEL_FLIPPING)..."
+      },
+      {
+        "ts": "23:26:02",
+        "level": "attack",
+        "message": "Final global test accuracy under LABEL_FLIPPING: 78.96% (ASR: 1.79%)"
+      }
+    ],
+    "error_events": [],
+    "trust_events": [],
+    "leader_events": [
+      {
+        "ts": "23:15:05",
+        "level": "agg",
+        "message": "Round 15/20: Peer 3 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+      },
+      {
+        "ts": "23:16:56",
+        "level": "agg",
+        "message": "Round 16/20: Peer 4 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+      },
+      {
+        "ts": "23:18:41",
+        "level": "agg",
+        "message": "Round 17/20: Peer 5 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+      },
+      {
+        "ts": "23:20:27",
+        "level": "attack",
+        "message": "Round 18/20: WARNING \u2014 Compromised Peer 6 elected as Leader!"
+      },
+      {
+        "ts": "23:22:19",
+        "level": "agg",
+        "message": "Round 19/20: Peer 1 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+      },
+      {
+        "ts": "23:24:07",
+        "level": "agg",
+        "message": "Round 20/20: Peer 2 elected as Leader (Round-Robin; eligible=[1, 2, 3, 4, 5, 6])"
+      }
+    ]
+  },
+  "summary_text": "Completed 20/20 rounds (NON_IID, FEDAVG, attack=LABEL_FLIPPING) in 2254.46s. Final test accuracy: 78.96%. Log Analyzer status: ATTACK_DETECTED (200 events, 8 security alerts, 0 errors)."
+}

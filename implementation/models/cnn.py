@@ -53,7 +53,7 @@ def train_model(
     model: BasicCNN,
     train_loader: DataLoader,
     epochs: int = 1,
-    lr: float = 1e-3,
+    lr: float = 5e-4,
     device: torch.device = torch.device("cpu"),
 ) -> dict:
     """Local training loop: CrossEntropyLoss + Adam.

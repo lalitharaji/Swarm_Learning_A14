@@ -130,7 +130,7 @@ def get_model() -> Dict[str, Any]:
     }
 
 
-SUPPORTED_ATTACKS = ("none", "label_flipping", "sign_flipping")
+SUPPORTED_ATTACKS = ("none", "label_flipping", "sign_flipping", "scaling", "gaussian_noise")
 
 
 def _compute_update_norm(initial_state: Dict[str, torch.Tensor], final_state: Dict[str, torch.Tensor]) -> float:
@@ -152,6 +152,35 @@ def _apply_sign_flipping_attack(
         key: initial_state[key] - (w_local - initial_state[key])
         for key, w_local in trained_state.items()
     }
+    peer.load_state_dict(poisoned_state)
+
+
+def _apply_scaling_attack(
+    peer: Peer,
+    initial_state: Dict[str, torch.Tensor],
+    scale: float = 10.0,
+) -> None:
+    """Scale the peer's post-training model update: DeltaW_mal = c * DeltaW."""
+    trained_state = peer.get_state_dict()
+    poisoned_state = {
+        key: initial_state[key] + scale * (w_local - initial_state[key])
+        for key, w_local in trained_state.items()
+    }
+    peer.load_state_dict(poisoned_state)
+
+
+def _apply_gaussian_noise_attack(
+    peer: Peer,
+    noise_std: float = 0.5,
+) -> None:
+    """Add zero-mean Gaussian noise to the peer's local weights: DeltaW_mal = DeltaW + eps."""
+    trained_state = peer.get_state_dict()
+    poisoned_state = {}
+    for key, w_local in trained_state.items():
+        if w_local.is_floating_point():
+            poisoned_state[key] = w_local + torch.randn_like(w_local) * noise_std
+        else:
+            poisoned_state[key] = w_local
     peer.load_state_dict(poisoned_state)
 
 
@@ -251,11 +280,19 @@ def local_train(
             device=peer.device,
         )
 
-        # Apply sign-flipping attack after local training
+        # Apply post-training update poisoning attacks
         if is_target_malicious and active_attack == "sign_flipping":
             _apply_sign_flipping_attack(peer=peer, initial_state=initial_state)
             attack_applied = True
             logger.warning("SIGN FLIPPING ATTACK APPLIED ON PEER %d", peer.peer_id)
+        elif is_target_malicious and active_attack == "scaling":
+            _apply_scaling_attack(peer=peer, initial_state=initial_state, scale=10.0)
+            attack_applied = True
+            logger.warning("SCALING ATTACK (c=10) APPLIED ON PEER %d", peer.peer_id)
+        elif is_target_malicious and active_attack == "gaussian_noise":
+            _apply_gaussian_noise_attack(peer=peer, noise_std=0.5)
+            attack_applied = True
+            logger.warning("GAUSSIAN NOISE ATTACK (std=0.5) APPLIED ON PEER %d", peer.peer_id)
 
         update_norm = _compute_update_norm(initial_state, peer.get_state_dict())
 
@@ -267,6 +304,7 @@ def local_train(
             "malicious_peer_id": active_malicious_id,
             "attack_applied": attack_applied,
             "update_norm": update_norm,
+            "num_samples": len(dataset),
             "message": "Local training completed",
             "local_epochs": LOCAL_EPOCHS,
             "history": history,
